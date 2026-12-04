@@ -26,7 +26,9 @@ class Camera;
 
 // Raggio nello spazio del mondo, con direzione normalizzata.
 struct PickingRay {
+    // Punto di origine del raggio nello spazio del mondo (World Space).
     glm::vec3 origin{0.0f};
+    // Versore di direzione del raggio nello spazio del mondo (normalizzato).
     glm::vec3 direction{0.0f, 0.0f, -1.0f};
 };
 
@@ -34,6 +36,7 @@ struct PickingRay {
 // Ogni sfera e' centrata nel vertice-anchor realmente disegnato da Geometry::drawAnchor().
 class Picker {
 public:
+    // Costruttore: imposta il raggio di picking 3D iniziale (validato positivo).
     explicit Picker(float radius = 0.20f);
 
     // Le coordinate del mouse sono espresse in pixel del framebuffer,
@@ -43,18 +46,26 @@ public:
              int width, int height, int x, int y,
              const glm::mat4* projectionOverride = nullptr) const;
 
+    // Genera un raggio 3D nello spazio del mondo a partire dalle coordinate 2D del cursore.
     static PickingRay createRay(const Camera& camera,
                                 int width, int height, int x, int y,
                                 const glm::mat4* projectionOverride);
+    // Imposta il raggio 3D di picking (lancia std::invalid_argument se <= 0 o non finito).
     void setPickingRadius(float radius);
+    // Restituisce il raggio 3D di picking corrente.
     float pickingRadius() const;
+    // Imposta la tolleranza di selezione in pixel attorno all'anchor proiettato su schermo.
     void setAnchorPickRadiusPixels(float pixels);
+    // Restituisce la tolleranza corrente di selezione in pixel.
     float anchorPickRadiusPixels() const { return anchorPickRadiusPixels_; }
 
 private:
+    // Raggio di tolleranza nello spazio 3D per eventuali test sferici.
     float radius_ = 0.20f;
+    // Raggio di tolleranza in pixel dello schermo attorno al punto anchor proiettato.
     float anchorPickRadiusPixels_ = 7.0f;
 
+    // Calcola l'intersezione analitica tra un raggio 3D e una sfera (restituisce la distanza `hitDistance`).
     static bool intersectSphere(const PickingRay& ray,
                                 const glm::vec3& center, float radius,
                                 float& hitDistance);

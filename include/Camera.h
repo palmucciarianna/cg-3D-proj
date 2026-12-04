@@ -22,19 +22,33 @@
 
 #pragma once
 #include <glm/glm.hpp>
+
+// Rappresenta la camera prospettica 3D e gestisce le matrici di vista/proiezione e i movimenti.
 class Camera {
 public:
+    // Posizione corrente dell'occhio/camera nello spazio del mondo (World Space).
     glm::vec3 position{0,4,18};
+    // Punto nello spazio 3D verso cui la camera sta guardando (Look-At target).
     glm::vec3 target{0,0,0};
+    // Vettore "verso l'alto" (Up vector) usato per definire l'orientamento verticale della camera.
     glm::vec3 up{0,1,0};
+    // Campo visivo verticale (Field of View) espresso in gradi.
     float fovDegrees=45.0f;
+
+    // Calcola e restituisce la View Matrix (trasformazione World Space -> View Space).
     glm::mat4 view() const;
+    // Calcola e restituisce la Projection Matrix prospettica dato l'aspect ratio (width / height).
     glm::mat4 projection(float aspect) const;
+    // Ruota la camera in orbita sferica attorno al punto `target` (angoli in radianti).
     void orbit(float horizontal,float vertical);
+    // Avvicina o allontana `position` dal `target` lungo la direzione di vista (clamped).
     void zoom(float amount);
+    // Trasla contemporaneamente `position` e `target` lungo gli assi locali della camera.
     void moveLocal(float forward, float right, float vertical);
     // Free Look: rotazione dello sguardo e movimento sul piano XZ.
     // Non modificano le funzioni preesistenti.
+    // Ruota il `target` attorno a `position` (stile FPS) in base agli spostamenti del mouse.
     void rotateFreeLook(float deltaX, float deltaY, float sensitivity);
+    // Muove `position` e `target` parallelamente al piano orizzontale XZ (e verticalmente lungo Y).
     void moveFreeLook(float forward, float right, float vertical);
 };

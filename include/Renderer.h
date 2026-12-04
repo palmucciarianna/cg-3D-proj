@@ -32,40 +32,60 @@
 // non e' selezionabile e non altera gli indici delle istanze.
 class Renderer {
 public:
+    // Costruttore: salva il riferimento allo shader principale e genera la sfera 3D segnaposto per la luce.
     explicit Renderer(const Shader& shader)
         : shader_(shader), lightMarker_(ShapeGenerator::sphere(16, 10)) {}
 
+    // Esegue il rendering completo della scena per una vista (skybox, oggetti, luce, ancore).
     void draw(const Scene& scene, const Camera& camera, float aspect,
               bool wireframe, bool showAnchor, int selected,
               const glm::mat4* projectionOverride = nullptr,
               int hovered = -1, int selectedPart = -1) const;
 
+    // Imposta la dimensione in pixel dei punti anchor (clamped tra 3 e 35 pixel).
     void setAnchorSizePixels(float pixels) {
         anchorSizePixels_ = glm::clamp(pixels, 3.0f, 35.0f);
     }
+    // Restituisce la dimensione corrente in pixel degli anchor.
     float anchorSizePixels() const { return anchorSizePixels_; }
 
+    // Attiva o disattiva il rendering dello sfondo cubemap (Skybox).
     void setSkyboxEnabled(bool value) { skyboxEnabled_ = value; }
+    // Restituisce true se lo Skybox è attualmente abilitato.
     bool skyboxEnabled() const { return skyboxEnabled_; }
 
+    // Imposta la posizione 3D della sorgente luminosa puntiforme nello spazio del mondo.
     void setLightPosition(const glm::vec3& position) { lightPosition_ = position; }
+    // Restituisce la posizione corrente della luce.
     const glm::vec3& lightPosition() const { return lightPosition_; }
 
+    // Attiva o disattiva la visualizzazione della sferetta gialla segnaposto della luce.
     void setShowLightMarker(bool value) { showLightMarker_ = value; }
+    // Restituisce true se il marcatore della luce è visibile.
     bool showLightMarker() const { return showLightMarker_; }
 
+    // Imposta il raggio della sferetta segnaposto della luce (solo se positivo).
     void setLightMarkerRadius(float value) {
         if (value > 0.0f) lightMarkerRadius_ = value;
     }
+    // Restituisce il raggio del marcatore luminoso.
     float lightMarkerRadius() const { return lightMarkerRadius_; }
 
 private:
+    // Riferimento allo shader program principale usato per disegnare la scena.
     const Shader& shader_;
+    // Geometria sferica usata esclusivamente per visualizzare la posizione della luce.
     Geometry lightMarker_;
+    // Oggetto Skybox per lo sfondo cubemap ambientale.
     Skybox skybox_;
+    // Flag che abilita/disabilita il disegno dello Skybox.
     bool skyboxEnabled_ = false;
+    // Dimensione in pixel con cui vengono disegnati gli anchor di selezione.
     float anchorSizePixels_ = 10.0f;
+    // Posizione 3D della sorgente luminosa nella scena (World Space).
     glm::vec3 lightPosition_{3.0f, 5.0f, 6.0f};
+    // Flag che controlla la visibilità del marcatore sferico della luce.
     bool showLightMarker_ = true;
+    // Raggio di scala applicato al marcatore della luce.
     float lightMarkerRadius_ = 0.25f;
 };

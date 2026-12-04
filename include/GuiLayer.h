@@ -55,13 +55,19 @@ public:
     // Invia i dati di disegno ImGui alla GPU tramite il backend OpenGL3.
     void render();
 
-    // Getter e setter per stato visualizzazione, selezione e operazioni correnti.
+    // Getter per il colore di sfondo corrente della scena (RGBA).
     const glm::vec4& background() const { return background_; }
+    // Getter per lo stato della modalità wireframe (true = solo spigoli).
     bool wireframe() const { return wireframe_; }
+    // Getter per la visibilità dei marcatori anchor degli oggetti.
     bool showAnchor() const { return showAnchor_; }
+    // Getter per la visibilità della skybox cubemap.
     bool showCubemap() const { return showCubemap_; }
+    // Getter per la modalità navigazione mouse (orbit su trascinamento).
     bool navigationMode() const { return navigationMode_; }
+    // Restituisce l'indice dell'Object attualmente selezionato (-1 se nessuna selezione).
     int selected() const { return selected_; } // indice di Object
+    // Imposta l'Object selezionato e, se cambia, resetta la sotto-parte evidenziata attivando la tab "Oggetti".
     void setSelected(int id) {
         if (selected_ != id) {
             highlightedPart_ = -1;
@@ -70,6 +76,7 @@ public:
         }
         selected_ = id;
     }
+    // Annulla la selezione corrente dell'Object e della relativa Instance.
     void clearSelection() {
         selected_ = -1;
         highlightedPart_ = -1;
@@ -77,42 +84,51 @@ public:
     }
     // Indice LOCALE dell'Instance evidenziata; -1 = nessuna parte.
     int selectedPart() const { return highlightedPart_; }
+    // Commuta la modalità wireframe (richiamato anche dal tasto SPACE).
     void toggleWireframe() { wireframe_ = !wireframe_; }
+    // Commuta la modalità navigazione mouse (richiamato anche dal tasto TAB).
     void toggleNavigationMode() { navigationMode_ = !navigationMode_; }
+    // Imposta l'asse corrente ("X", "Y" o "Z") per le trasformazioni da tastiera (T/R/H).
     void setAxis(const std::string& value) { axis_ = value; }
+    // Restituisce l'asse corrente selezionato per le trasformazioni.
     const std::string& axis() const { return axis_; }
+    // Imposta la descrizione testuale dell'ultima operazione eseguita (mostrata in fondo alla GUI).
     void setOperation(const std::string& value) { operation_ = value; }
+    // Restituisce la descrizione testuale dell'ultima operazione eseguita.
     const std::string& operation() const { return operation_; }
 
 private:
-    Scene& scene_;
-    TextureLibrary& textures_;
-    std::array<std::size_t,7> geometryIds_;
-    std::array<int,7> counters_{};
-    glm::vec4 background_{0.12f,0.16f,0.22f,1.0f};
-    bool wireframe_=false, showAnchor_=true, showCubemap_=false, navigationMode_=false;
-    int selected_=-1;
-    int type_=0;
-    int partIndex_=0;
-    int highlightedPart_=-1;
+    Scene& scene_;                            // Riferimento alla scena 3D su cui la GUI crea, modifica ed elimina oggetti.
+    TextureLibrary& textures_;                // Riferimento alla libreria di caching e caricamento texture 2D.
+    std::array<std::size_t,7> geometryIds_;   // ID delle 7 geometrie primitive registrate nella scena (Cubo..Cono).
+    std::array<int,7> counters_{};            // Contatori progressivi per nominare automaticamente le primitive create.
+    glm::vec4 background_{0.12f,0.16f,0.22f,1.0f}; // Colore di clear dello sfondo (RGBA normalizzato).
+    bool wireframe_=false, showAnchor_=true, showCubemap_=false, navigationMode_=false; // Flag di visualizzazione e navigazione.
+    int selected_=-1;                         // Indice dell'Object selezionato nella scena (-1 = nessuno).
+    int type_=0;                              // Indice della primitiva selezionata nel combo box (0..6).
+    int partIndex_=0;                         // Indice locale della Instance selezionata nell'editor parti/materiali.
+    int highlightedPart_=-1;                  // Indice locale della Instance da evidenziare in viewport (-1 = nessuna).
     bool selectionTabPending_=false; // Mostra le parti dopo un click nella scena.
-    std::string axis_="Y", operation_="Nessuna";
+    std::string axis_="Y", operation_="Nessuna"; // Asse attivo e nome dell'ultima operazione TRS.
 
     // Elenchi automatici dei file disponibili in models/ e textures/.
-    std::vector<std::string> availableModels_;
-    std::vector<std::string> availableTextures_;
-    int selectedModelIdx_ = 0;
-    int selectedTextureIdx_ = 0;
+    std::vector<std::string> availableModels_;   // Percorsi relativi dei file .obj trovati in models/.
+    std::vector<std::string> availableTextures_; // Percorsi relativi delle immagini trovate in textures/.
+    int selectedModelIdx_ = 0;                   // Indice del modello .obj selezionato nel combo box.
+    int selectedTextureIdx_ = 0;                 // Indice della texture selezionata nel combo box.
 
     std::shared_ptr<Texture2D> previewTexture_; // Tiene valida la texture della miniatura
-    std::string message_;
-    bool normalizeObj_=true;
+    std::string message_;                       // Messaggio di stato o errore mostrato nella parte bassa della finestra.
+    bool normalizeObj_=true;                    // Se true, normalizza scala e posizione dei modelli .obj importati.
 
     // Aggiorna gli elenchi dei file .obj e delle texture disponibili su disco.
     void refreshAssetLists();
     // Aggiorna la miniatura di anteprima per la texture attualmente selezionata nell'elenco.
     void updateTexturePreview();
+    // Disegna i controlli DragFloat3 per traslazione, rotazione, scala e la matrice 4x4 risultante.
     bool editTransform(Transform& transform);
+    // Disegna il contenuto della tab "Oggetti" (creazione primitive, procedurali, import OBJ, editor TRS).
     void drawObjectEditor();
+    // Disegna il contenuto della tab "Materiali" (shading Flat/Gouraud/Phong, colori, texture e MTL).
     void drawMaterials();
 };

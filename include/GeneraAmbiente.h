@@ -27,11 +27,13 @@ class Scene;
 // La posizione nella scena viene scelta dal chiamante tramite Object::setTRS().
 class GeneraAmbiente {
 public:
+    // Crea un Object "Albero" composto da tronco (cilindro) e chioma (sfera); restituisce l'indice dell'Object.
     static std::size_t creaAlbero(
         Scene& scene,
         std::size_t cylinderGeometry,
         std::size_t sphereGeometry
     );
+    // Crea un Object "Strada" rettangolare (cubo appiattito) con dimensioni date; restituisce l'indice dell'Object.
     static std::size_t creaStrada(
         Scene& scene,
         std::size_t cubeGeometry,
@@ -39,6 +41,7 @@ public:
         float lunghezza
     );
 
+    // Crea un viale alberato completo affiancando alberi lungo una strada (dichiarazione per composizioni di scena).
     static void creaVialeAlberato(
         Scene& scene,
         std::size_t cubeGeometry,
@@ -48,6 +51,7 @@ public:
         float passo = 5.0f
     );
 
+    // Crea un Object "Palazzo" composto da corpo, tetto, porta e 6 finestre; restituisce l'indice dell'Object.
     static std::size_t creaPalazzo(
         Scene& scene,
         std::size_t cubeGeometry

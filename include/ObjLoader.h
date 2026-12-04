@@ -26,6 +26,11 @@
 class ObjLoader {
 public:
     // Importa un OBJ come un Object con piu' Instance e Geometry condivise.
+    // Parametri:
+    // - scene: grafo di scena in cui registrare Geometry, Object e Instance.
+    // - textures: libreria condivisa per caricare e cachare le texture diffuse (.mtl).
+    // - filename: percorso del file .obj da importare tramite Assimp.
+    // - normalize: se true, centra il modello nell'origine e lo scala nell'ingombro [-1, 1].
     // Ritorna gli indici locali delle parti del nuovo Object.
     static std::vector<std::size_t> loadInto(Scene& scene, TextureLibrary& textures,
                                               const std::string& filename, bool normalize=true);

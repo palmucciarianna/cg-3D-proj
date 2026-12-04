@@ -14,16 +14,23 @@
 //      -> `glCreateProgram` -> `glAttachShader` -> `glLinkProgram`.
 // ============================================================================
 
+// Guard per evitare inclusioni multiple dell'header in fase di compilazione.
 #pragma once
+// Carica le definizioni OpenGL tramite GLAD (GLuint, ecc.).
 #include <glad/glad.h>
+// Include GLFW per il contesto e le definizioni di piattaforma OpenGL.
 #include <GLFW/glfw3.h>
 
+// Classe di utilità puramente statica per leggere, compilare e linkare shader GLSL.
 class ShaderMaker
 {
     public:
+		// Legge da disco i file vertex e fragment, li compila, li linka e restituisce l'ID del programma.
 		static GLuint createProgram(char* vertexfilename, char *fragmentfilename);
+		// Legge l'intero contenuto di un file shader da disco allocando un buffer C-string.
 		static char* readShaderSource(const char* shaderFile);
 	
     private:
+		// Costruttore privato: impedisce l'istanziazione della classe (solo metodi statici).
 		ShaderMaker() { }	
 };
