@@ -1,0 +1,20 @@
+# Build artifacts
+build/
+cmake-build-*/
+out/
+
+# Executables
+Interactive3DWorld
+*.exe
+*.app/
+
+# macOS & IDE files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+imgui.ini
+textures/imgui.ini
+.vs/
+*.user
+*.suo
