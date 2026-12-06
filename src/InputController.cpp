@@ -417,6 +417,7 @@ if (del && !input.previousDelete) {
         dxFromPress * dxFromPress + dyFromPress * dyFromPress >= 16.0;
 
     // Se si trascina la scena fuori dalla GUI (e non si sta spostando un oggetto), orbita o fa pan.
+    // controllo trascinamento soglia quadratica (4 pixel radice)
     if (left && input.mouseDown && input.draggingScene &&
         !input.moving && !mouseOnGui &&
         (gui.navigationMode() || viewportManager.fourViews()) && isMouseDrag) {
