@@ -375,6 +375,9 @@ void GuiLayer::drawMaterials() {
     ImGui::Checkbox("Illuminazione", &m.lighting);
     const char* modes[] = {"Flat", "Gouraud", "Phong"};
     ImGui::Combo("Shading / Shader", &m.shadingMode, modes, 3);
+    // Controllo separato per il modello speculare richiesto dalle specifiche (Phong vs Blinn-Phong).
+    const char* specularModes[] = {"Phong", "Blinn-Phong"};
+    ImGui::Combo("Modello Speculare", &m.specularModel, specularModes, 2);
     ImGui::ColorEdit3("Diffuso", &m.diffuseColor.x);
     ImGui::ColorEdit3("Speculare", &m.specularColor.x);
     ImGui::SliderFloat("Shininess", &m.shininess, 1.0f, 256.0f);

@@ -96,8 +96,10 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
             shader_.setFloat("uShininess", m.shininess);
             // Abilita o disabilita il calcolo dell'illuminazione nello shader.
             shader_.setInt("uLighting", m.lighting ? 1 : 0);
-            // Seleziona la modalità di shading (es. Phong, Blinn-Phong, flat, ecc.).
+            // Seleziona la modalità di shading (0 = Flat, 1 = Gouraud, 2 = Phong).
             shader_.setInt("uShadingMode", m.shadingMode);
+            // Seleziona il modello speculare (0 = Phong, 1 = Blinn-Phong).
+            shader_.setInt("uSpecularModel", m.specularModel);
             // Invia il fattore di ripetizione (tiling) delle coordinate UV.
             shader_.setVec2("uUvTiling", m.uvTiling);
             // Verifica se la parte ha una texture attiva e caricata validamente.

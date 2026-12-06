@@ -53,6 +53,8 @@ uniform int uLighting;
 // 1 = Gouraud
 // 2 = Phong
 uniform int uShadingMode;
+// 0 = Phong, 1 = Blinn-Phong
+uniform int uSpecularModel;
 
 uniform vec3 uCameraPosition;
 uniform vec3 uLightPosition;
@@ -194,7 +196,18 @@ void main()
 
         if (lambert > 0.0)
         {
-            float cosAlpha = max(dot(R, V), 0.0);
+            float cosAlpha = 0.0;
+            if (uSpecularModel == 1)
+            {
+                // Blinn-Phong: vettore halfway H tra direzione luce L e vista V.
+                vec3 H = normalize(L + V);
+                cosAlpha = max(dot(N, H), 0.0);
+            }
+            else
+            {
+                // Phong classico: riflessione ideale R rispetto alla vista V.
+                cosAlpha = max(dot(R, V), 0.0);
+            }
 
             specular = pow(
                 cosAlpha,

@@ -30,6 +30,7 @@ uniform vec3 uCameraPosition;
 
 uniform vec3 uSpecularColor;
 uniform float uShininess;
+uniform int uSpecularModel; // 0 = Phong, 1 = Blinn-Phong
 
 uniform vec3 uObjectColor;
 uniform int uUseUniformColor;
@@ -122,7 +123,7 @@ void main()
 
 
     // ========================================================
-    // F. CONTRIBUTO SPECULARE - MODELLO DI PHONG
+    // F. CONTRIBUTO SPECULARE - PHONG O BLINN-PHONG
     // ========================================================
 
     float specular = 0.0;
@@ -131,7 +132,18 @@ void main()
     // la superficie e' illuminata direttamente.
     if (lambert > 0.0)
     {
-        float cosAlpha = max(dot(R, V), 0.0);
+        float cosAlpha = 0.0;
+        if (uSpecularModel == 1)
+        {
+            // Blinn-Phong: vettore halfway H tra luce L e vista V.
+            vec3 H = normalize(L + V);
+            cosAlpha = max(dot(N, H), 0.0);
+        }
+        else
+        {
+            // Phong classico: angolo tra riflessione R e vista V.
+            cosAlpha = max(dot(R, V), 0.0);
+        }
 
         specular = pow(
             cosAlpha,

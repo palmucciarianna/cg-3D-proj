@@ -45,6 +45,9 @@ struct Material {
     // 0 = Flat (normale di faccia), 1 = Gouraud (luce ai vertici),
     // 2 = Phong (luce per frammento con normali interpolate).
     int shadingMode=2;
+    // Seleziona il modello speculare separatamente dallo shading:
+    // 0 = Phong (vettore riflesso R), 1 = Blinn-Phong (vettore halfway H).
+    int specularModel=0;
     // Puntatore condiviso alla texture diffusa 2D opzionale (nullptr se assente).
     std::shared_ptr<Texture2D> diffuseTexture;
 };
