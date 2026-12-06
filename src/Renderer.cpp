@@ -29,6 +29,33 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 // ============================================================================
+// Costruttore e Distruttore (Texture 1x1 di Fallback)
+// ============================================================================
+Renderer::Renderer(const Shader& shader)
+    // Salva il riferimento allo shader principale e genera la sfera 16x10 per il marcatore della luce.
+    : shader_(shader), lightMarker_(ShapeGenerator::sphere(16, 10)) {
+    // Definisce in RAM 1 pixel RGBA bianco opaco (R=255, G=255, B=255, A=255).
+    const unsigned char whitePixel[4] = {255, 255, 255, 255};
+    // Genera un nuovo identificatore texture su GPU e lo memorizza in fallbackTexture_.
+    glGenTextures(1, &fallbackTexture_);
+    // Collega fallbackTexture_ al target GL_TEXTURE_2D per configurarla.
+    glBindTexture(GL_TEXTURE_2D, fallbackTexture_);
+    // Carica il singolo pixel 1x1 sulla GPU con formato interno GL_RGBA8.
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, whitePixel);
+    // Imposta il filtro di minificazione lineare (evita che la texture risulti incompleta senza mipmap).
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    // Imposta il filtro di magnifica lineare quando la texture viene ingrandita.
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // Scollega la texture 2D per lasciare pulito lo stato OpenGL.
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+Renderer::~Renderer() {
+    // Se l'handle GPU è valido, libera la texture 1x1 di fallback dalla memoria video.
+    if (fallbackTexture_ != 0) glDeleteTextures(1, &fallbackTexture_);
+}
+
+// ============================================================================
 // Pipeline Principale di Disegno della Scena 3D
 // ============================================================================
 void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
@@ -107,9 +134,9 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
                                   static_cast<bool>(m.diffuseTexture);
             // Comunica allo shader se campionare la texture diffusa.
             shader_.setInt("uUseTexture", textured ? 1 : 0);
-            // Se la texture è attiva la collega alla unit 0, altrimenti slega eventuali texture precedenti.
+            // Se la texture è attiva la collega alla unit 0, altrimenti associa la texture 1x1 bianca di fallback.
             if (textured) m.diffuseTexture->bind(0);
-            else { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, 0); }
+            else { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, fallbackTexture_); }
             // Se è una parte OBJ selezionata, passa temporaneamente in modalità wireframe.
             if (objWireframe) glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
             // Esegue la draw call della geometria associata alla parte.

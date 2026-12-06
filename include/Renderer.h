@@ -32,9 +32,10 @@
 // non e' selezionabile e non altera gli indici delle istanze.
 class Renderer {
 public:
-    // Costruttore: salva il riferimento allo shader principale e genera la sfera 3D segnaposto per la luce.
-    explicit Renderer(const Shader& shader)
-        : shader_(shader), lightMarker_(ShapeGenerator::sphere(16, 10)) {}
+    // Costruttore: salva lo shader, genera il marcatore luce e crea la texture 1x1 di fallback.
+    explicit Renderer(const Shader& shader);
+    // Distruttore: rilascia la texture 1x1 di fallback dalla GPU.
+    ~Renderer();
 
     // Esegue il rendering completo della scena per una vista (skybox, oggetti, luce, ancore).
     void draw(const Scene& scene, const Camera& camera, float aspect,
@@ -88,4 +89,6 @@ private:
     bool showLightMarker_ = true;
     // Raggio di scala applicato al marcatore della luce.
     float lightMarkerRadius_ = 0.25f;
+    // Texture 2D 1x1 bianca usata su GL_TEXTURE0 quando un materiale non usa texture (evita warning driver macOS).
+    GLuint fallbackTexture_ = 0;
 };
