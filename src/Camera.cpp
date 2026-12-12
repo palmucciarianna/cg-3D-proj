@@ -39,9 +39,9 @@ glm::mat4 Camera::projection(float aspect) const {
     // glm::perspective crea il frustum prospettico:
     // - fovDegrees convertito in radianti
     // - aspect: rapporto larghezza/altezza del viewport
-    // - 0.1f: piano near (distanza minima visibile)
-    // - 600.0f: piano far (distanza massima visibile)
-    return glm::perspective(glm::radians(fovDegrees),aspect,0.1f,600.0f);}
+    // - 0.2f: piano near (ottimizza la precisione del depth buffer contro lo z-fighting)
+    // - 250.0f: piano far (distanza massima visibile)
+    return glm::perspective(glm::radians(fovDegrees),aspect,0.2f,250.0f);}
 
 // ============================================================================
 // Navigazione Orbitale (Coordinate Sferiche attorno al Target)
@@ -76,16 +76,17 @@ void Camera::zoom(float amount) {
 // ============================================================================
 // Spostamento Locale della Camera (Pan / Traslazione Libera)
 // ============================================================================
-void Camera::moveLocal(float forward, float right, float vertical) {
+glm::vec3 Camera::localMoveDelta(float forward, float right, float vertical) const {
     // Calcola il versore "avanti" (dal punto di vista della camera verso il target).
     glm::vec3 front=glm::normalize(target-position);
     // Calcola il versore "destra" tramite prodotto vettoriale tra front e up.
     glm::vec3 side=glm::normalize(glm::cross(front,up));
     // Combina gli spostamenti lungo i tre assi locali della camera.
-    glm::vec3 movement=front*forward+side*right+up*vertical;
-    // Trasla sia la posizione sia il target della stessa quantità per mantenere l'orientamento.
-    position+=movement;
-    target+=movement;
+    return front*forward+side*right+up*vertical;
+}
+
+void Camera::moveLocal(float forward, float right, float vertical) {
+    applyResolvedMove(localMoveDelta(forward, right, vertical));
 }
 
 // ============================================================================
@@ -123,7 +124,7 @@ void Camera::rotateFreeLook(float deltaX, float deltaY, float sensitivity) {
 // Free Look: Locomozione sul Piano Orizzontale XZ
 // ============================================================================
 // La locomozione resta parallela al terreno; solo Q/E cambia quota.
-void Camera::moveFreeLook(float forward, float right, float vertical) {
+glm::vec3 Camera::freeLookMoveDelta(float forward, float right, float vertical) const {
     // Direzione corrente dello sguardo.
     glm::vec3 direction = target - position;
     // Lunghezza della proiezione sul piano orizzontale XZ.
@@ -136,9 +137,15 @@ void Camera::moveFreeLook(float forward, float right, float vertical) {
     // Versore "destra" sul piano orizzontale (prodotto vettoriale con l'asse Y globale).
     glm::vec3 side = glm::normalize(glm::cross(flatFront, glm::vec3(0,1,0)));
     // Calcola il vettore spostamento: avanti/indietro e destra/sinistra sul piano XZ, quota lungo Y.
-    glm::vec3 movement = flatFront * forward + side * right
-                       + glm::vec3(0,1,0) * vertical;
-    // Applica lo spostamento a entrambi position e target.
-    position += movement;
-    target += movement;
+    return flatFront * forward + side * right + glm::vec3(0,1,0) * vertical;
+}
+
+void Camera::moveFreeLook(float forward, float right, float vertical) {
+    applyResolvedMove(freeLookMoveDelta(forward, right, vertical));
+}
+
+void Camera::applyResolvedMove(const glm::vec3& delta) {
+    // Applica lo spostamento risolto a entrambi position e target per mantenere l'orientamento.
+    position += delta;
+    target += delta;
 }

@@ -329,3 +329,88 @@ void Scene::removeInstance(std::size_t flat) {
         flat -= parts.size();
     }
 }
+
+// ============================================================================
+// Estrazione AABB Mondiali per Tutti gli Ostacoli Collidibili
+// ============================================================================
+// COLLISIONI
+std::vector<AABB> Scene::collidableAABBs() const {
+    std::vector<AABB> boxes;
+    // Esamina ogni Object della scena: considera solo quelli visibili e marcati collidable.
+    for (std::size_t o = 0; o < objects_.size(); ++o) {
+        const Object& obj = objects_[o];
+        if (!obj.visible || !obj.collidable) continue;
+
+        for (const Instance& part : obj.instances) {
+            if (!part.visible) continue;
+            const Geometry& g = *geometries_.at(part.geometryIndex);
+            const glm::vec3 bmin = g.boundsMin();
+            const glm::vec3 bmax = g.boundsMax();
+            const glm::mat4 M = worldMatrix(o, part);
+
+            // Trasforma gli 8 vertici dell'AABB locale in spazio mondo per ricavare l'AABB mondiale.
+            glm::vec3 wmin(std::numeric_limits<float>::max());
+            glm::vec3 wmax(-std::numeric_limits<float>::max());
+            for (int ix = 0; ix < 2; ++ix) {
+                for (int iy = 0; iy < 2; ++iy) {
+                    for (int iz = 0; iz < 2; ++iz) {
+                        const glm::vec3 corner(
+                            ix ? bmax.x : bmin.x,
+                            iy ? bmax.y : bmin.y,
+                            iz ? bmax.z : bmin.z
+                        );
+                        const glm::vec3 wp = glm::vec3(M * glm::vec4(corner, 1.0f));
+                        wmin = glm::min(wmin, wp);
+                        wmax = glm::max(wmax, wp);
+                    }
+                }
+            }
+            boxes.push_back(AABB{wmin, wmax});
+        }
+    }
+    return boxes;
+}
+
+// ============================================================================
+// Risoluzione Collisione Sfera (Camera) vs AABB (Ostacoli) con Scorrimento
+// ============================================================================
+// COLLISIONI
+bool Scene::resolveSphereCollision(glm::vec3& center, float radius, const std::vector<AABB>& boxes) {
+    bool collided = false;
+    const float r2 = radius * radius;
+
+    // 2 passaggi per gestire in modo stabile anche gli spigoli tra due pareti adiacenti.
+    for (int iter = 0; iter < 2; ++iter) {
+        for (const AABB& box : boxes) {
+            // Punto dell'AABB più vicino al centro della sfera.
+            const glm::vec3 closest = glm::clamp(center, box.min, box.max);
+            const glm::vec3 diff = center - closest;
+            const float dist2 = glm::dot(diff, diff);
+
+            if (dist2 < r2) {
+                collided = true;
+                if (dist2 > 1e-8f) {
+                    // Spinge il centro lungo la normale minima fino alla distanza `radius`.
+                    const float dist = std::sqrt(dist2);
+                    center += (diff / dist) * (radius - dist);
+                } else {
+                    // Caso limite: centro esattamente dentro l'AABB; esce lungo l'asse più vicino.
+                    const float dxMin = center.x - box.min.x;
+                    const float dxMax = box.max.x - center.x;
+                    const float dyMin = center.y - box.min.y;
+                    const float dyMax = box.max.y - center.y;
+                    const float dzMin = center.z - box.min.z;
+                    const float dzMax = box.max.z - center.z;
+                    const float minPen = std::min({dxMin, dxMax, dyMin, dyMax, dzMin, dzMax});
+                    if (minPen == dxMin) center.x = box.min.x - radius;
+                    else if (minPen == dxMax) center.x = box.max.x + radius;
+                    else if (minPen == dyMin) center.y = box.min.y - radius;
+                    else if (minPen == dyMax) center.y = box.max.y + radius;
+                    else if (minPen == dzMin) center.z = box.min.z - radius;
+                    else center.z = box.max.z + radius;
+                }
+            }
+        }
+    }
+    return collided;
+}

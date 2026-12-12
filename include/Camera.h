@@ -45,10 +45,16 @@ public:
     void zoom(float amount);
     // Trasla contemporaneamente `position` e `target` lungo gli assi locali della camera.
     void moveLocal(float forward, float right, float vertical);
+    // Calcola il vettore spostamento locale senza applicarlo (per verifica collisioni).
+    glm::vec3 localMoveDelta(float forward, float right, float vertical) const;
     // Free Look: rotazione dello sguardo e movimento sul piano XZ.
     // Non modificano le funzioni preesistenti.
     // Ruota il `target` attorno a `position` (stile FPS) in base agli spostamenti del mouse.
     void rotateFreeLook(float deltaX, float deltaY, float sensitivity);
     // Muove `position` e `target` parallelamente al piano orizzontale XZ (e verticalmente lungo Y).
     void moveFreeLook(float forward, float right, float vertical);
+    // Calcola il vettore spostamento Free Look sul piano XZ senza applicarlo (per verifica collisioni).
+    glm::vec3 freeLookMoveDelta(float forward, float right, float vertical) const;
+    // Applica uno spostamento già risolto dalle collisioni sia a `position` sia a `target`.
+    void applyResolvedMove(const glm::vec3& delta);
 };

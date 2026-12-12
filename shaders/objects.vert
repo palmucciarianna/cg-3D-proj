@@ -26,10 +26,13 @@ uniform mat4 uProjection;  // Camera -> clipping
 // ============================================================
 
 uniform vec3 uLightPosition;
+// AGGIUNTO: Seconda sorgente luminosa puntiforme controllabile da GUI (X, Y, Z).
+uniform vec3 uLightPosition2;
 uniform vec3 uCameraPosition;
 
 uniform vec3 uSpecularColor;
 uniform float uShininess;
+// AGGIUNTO: Selettore modello speculare (0 = Phong classico R·V, 1 = Blinn-Phong N·H).
 uniform int uSpecularModel; // 0 = Phong, 1 = Blinn-Phong
 
 uniform vec3 uObjectColor;
@@ -52,13 +55,40 @@ out vec3 vGouraudSpecular;
 out vec3 vGouraudColor;
 
 
+// AGGIUNTO: Helper condiviso per valutare diffuso (Lambert) e speculare (Phong o Blinn-Phong) di una singola luce.
+void evalLight(vec3 lightPos, vec3 worldPos, vec3 N, vec3 V,
+               out float outLambert, out float outSpecular)
+{
+    vec3 L = normalize(lightPos - worldPos);
+    outLambert = max(dot(N, L), 0.0);
+    outSpecular = 0.0;
+
+    if (outLambert > 0.0)
+    {
+        float cosAlpha = 0.0;
+        if (uSpecularModel == 1)
+        {
+            vec3 H = normalize(L + V);
+            cosAlpha = max(dot(N, H), 0.0);
+        }
+        else
+        {
+            vec3 R = reflect(-L, N);
+            cosAlpha = max(dot(R, V), 0.0);
+        }
+
+        outSpecular = pow(cosAlpha, max(uShininess, 1.0));
+    }
+}
+
 void main()
 {
     // ========================================================
     // A. TRASFORMAZIONE DELLA POSIZIONE
     // ========================================================
 
-    // Posizione del vertice nel sistema mondiale.
+    // Posizione del vertice nel sistema mondiale,
+    // uso di normalMatrix
     vec4 world = uModel * vec4(aPosition, 1.0);
 
     // Posizione finale nello spazio di clipping.
@@ -95,82 +125,32 @@ void main()
 
 
     // ========================================================
-    // D. DIREZIONI NECESSARIE PER L'ILLUMINAZIONE
+    // D-G. DIREZIONI E CONTRIBUTI DI ENTRAMBE LE LUCI (GOURAUD)
     // ========================================================
-
-    // Direzione dal vertice verso la luce.
-    vec3 L = normalize(uLightPosition - world.xyz);
 
     // Direzione dal vertice verso la camera.
     vec3 V = normalize(uCameraPosition - world.xyz);
 
-    // Direzione della riflessione ideale.
-    // reflect() richiede la direzione incidente -L.
-    vec3 R = reflect(-L, N);
+    float lambert1 = 0.0, spec1 = 0.0;
+    float lambert2 = 0.0, spec2 = 0.0;
+    evalLight(uLightPosition,  world.xyz, N, V, lambert1, spec1);
+    evalLight(uLightPosition2, world.xyz, N, V, lambert2, spec2);
 
-
-    // ========================================================
-    // E. CONTRIBUTO DIFFUSO - LEGGE DI LAMBERT
-    // ========================================================
-
-    // N e L sono normalizzati:
-    // dot(N,L) = cos(theta).
-    //
-    // Il massimo con zero elimina la luce diretta
-    // sulle superfici rivolte dalla parte opposta.
-
-    float lambert = max(dot(N, L), 0.0);
-
-
-    // ========================================================
-    // F. CONTRIBUTO SPECULARE - PHONG O BLINN-PHONG
-    // ========================================================
-
-    float specular = 0.0;
-
-    // Il riflesso speculare e' valutato solo quando
-    // la superficie e' illuminata direttamente.
-    if (lambert > 0.0)
-    {
-        float cosAlpha = 0.0;
-        if (uSpecularModel == 1)
-        {
-            // Blinn-Phong: vettore halfway H tra luce L e vista V.
-            vec3 H = normalize(L + V);
-            cosAlpha = max(dot(N, H), 0.0);
-        }
-        else
-        {
-            // Phong classico: angolo tra riflessione R e vista V.
-            cosAlpha = max(dot(R, V), 0.0);
-        }
-
-        specular = pow(
-            cosAlpha,
-            max(uShininess, 1.0)
-        );
-    }
-
-
-    // ========================================================
-    // G. COMPOSIZIONE DEI CONTRIBUTI PER GOURAUD
-    // ========================================================
-
-    // Parametri empirici dell'intensita' luminosa.
+    // Parametri empirici dell'intensita' luminosa (somma delle due sorgenti).
     const float ambientIntensity  = 0.18;
-    const float diffuseIntensity  = 0.82;
-    const float specularIntensity = 0.40;
+    const float diffuseIntensity  = 0.50;
+    const float specularIntensity = 0.35;
 
-    // Contributi ambientale e diffuso.
+    // Contributi ambientale e diffuso combinati.
     vGouraudDiffuse =
         ambientIntensity +
-        diffuseIntensity * lambert;
+        diffuseIntensity * (lambert1 + lambert2);
 
-    // Contributo speculare.
+    // Contributo speculare combinato.
     vGouraudSpecular =
         specularIntensity *
         uSpecularColor *
-        specular;
+        (spec1 + spec2);
 
     // Colore di base associato al vertice.
     // Determina il colore di base da utilizzare

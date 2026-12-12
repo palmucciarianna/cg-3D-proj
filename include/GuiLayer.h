@@ -65,6 +65,21 @@ public:
     bool showCubemap() const { return showCubemap_; }
     // Getter per la modalità navigazione mouse (orbit su trascinamento).
     bool navigationMode() const { return navigationMode_; }
+    // Restituisce true se il controllo collisioni camera-AABB è attivo.
+    bool collisionsEnabled() const { return collisionsEnabled_; }
+    // RESET della scena a quella iniziale
+    // Consuma l'eventuale richiesta di ripristino della visita iniziale dalla GUI.
+    bool consumeResetVisit() {
+        const bool requested = resetVisitRequested_;
+        resetVisitRequested_ = false;
+        return requested;
+    }
+    // Consuma l'eventuale richiesta di ripristino completo della scena iniziale (oggetti + camera + luci).
+    bool consumeResetScene() {
+        const bool requested = resetSceneRequested_;
+        resetSceneRequested_ = false;
+        return requested;
+    }
     // Restituisce l'indice dell'Object attualmente selezionato (-1 se nessuna selezione).
     int selected() const { return selected_; } // indice di Object
     // Imposta l'Object selezionato e, se cambia, resetta la sotto-parte evidenziata attivando la tab "Oggetti".
@@ -103,7 +118,10 @@ private:
     std::array<std::size_t,7> geometryIds_;   // ID delle 7 geometrie primitive registrate nella scena (Cubo..Cono).
     std::array<int,7> counters_{};            // Contatori progressivi per nominare automaticamente le primitive create.
     glm::vec4 background_{0.12f,0.16f,0.22f,1.0f}; // Colore di clear dello sfondo (RGBA normalizzato).
-    bool wireframe_=false, showAnchor_=true, showCubemap_=false, navigationMode_=false; // Flag di visualizzazione e navigazione.
+    bool wireframe_=false, showAnchor_=true, showCubemap_=true, navigationMode_=false; // Flag di visualizzazione e navigazione.
+    bool collisionsEnabled_=true;             // Se true, impedisce alla camera di attraversare gli Object collidibili.
+    bool resetVisitRequested_=false;          // Flag impostato dal pulsante "Reset visita" e consumato in main.cpp.
+    bool resetSceneRequested_=false;          // Flag impostato dal pulsante "Ripristina scena" e consumato in main.cpp.
     int selected_=-1;                         // Indice dell'Object selezionato nella scena (-1 = nessuno).
     int type_=0;                              // Indice della primitiva selezionata nel combo box (0..6).
     int partIndex_=0;                         // Indice locale della Instance selezionata nell'editor parti/materiali.

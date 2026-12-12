@@ -55,10 +55,16 @@ public:
     // Restituisce true se lo Skybox è attualmente abilitato.
     bool skyboxEnabled() const { return skyboxEnabled_; }
 
-    // Imposta la posizione 3D della sorgente luminosa puntiforme nello spazio del mondo.
+    // Imposta la posizione 3D della prima sorgente luminosa puntiforme nello spazio del mondo.
     void setLightPosition(const glm::vec3& position) { lightPosition_ = position; }
-    // Restituisce la posizione corrente della luce.
+    // Restituisce la posizione corrente della prima luce.
     const glm::vec3& lightPosition() const { return lightPosition_; }
+
+    // Seconda luce
+    // Imposta la posizione 3D della seconda sorgente luminosa puntiforme nello spazio del mondo.
+    void setLightPosition2(const glm::vec3& position) { lightPosition2_ = position; }
+    // Restituisce la posizione corrente della seconda luce.
+    const glm::vec3& lightPosition2() const { return lightPosition2_; }
 
     // Attiva o disattiva la visualizzazione della sferetta gialla segnaposto della luce.
     void setShowLightMarker(bool value) { showLightMarker_ = value; }
@@ -83,8 +89,10 @@ private:
     bool skyboxEnabled_ = false;
     // Dimensione in pixel con cui vengono disegnati gli anchor di selezione.
     float anchorSizePixels_ = 10.0f;
-    // Posizione 3D della sorgente luminosa nella scena (World Space).
+    // Posizione 3D della prima sorgente luminosa nella scena (World Space).
     glm::vec3 lightPosition_{3.0f, 5.0f, 6.0f};
+    // Posizione 3D della seconda sorgente luminosa nella scena (World Space).
+    glm::vec3 lightPosition2_{-4.0f, 4.0f, -3.0f};
     // Flag che controlla la visibilità del marcatore sferico della luce.
     bool showLightMarker_ = true;
     // Raggio di scala applicato al marcatore della luce.

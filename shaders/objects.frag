@@ -53,11 +53,39 @@ uniform int uLighting;
 // 1 = Gouraud
 // 2 = Phong
 uniform int uShadingMode;
-// 0 = Phong, 1 = Blinn-Phong
+// AGGIUNTO: Selettore modello speculare (0 = Phong classico R·V, 1 = Blinn-Phong N·H).
 uniform int uSpecularModel;
 
 uniform vec3 uCameraPosition;
 uniform vec3 uLightPosition;
+// AGGIUNTO: Seconda sorgente luminosa puntiforme controllabile da GUI (X, Y, Z).
+uniform vec3 uLightPosition2;
+
+// AGGIUNTO: Helper condiviso per valutare diffuso (Lambert) e speculare (Phong o Blinn-Phong) di una singola luce.
+void evalLight(vec3 lightPos, vec3 worldPos, vec3 N, vec3 V,
+               out float outLambert, out float outSpecular)
+{
+    vec3 L = normalize(lightPos - worldPos);
+    outLambert = max(dot(N, L), 0.0);
+    outSpecular = 0.0;
+
+    if (outLambert > 0.0)
+    {
+        float cosAlpha = 0.0;
+        if (uSpecularModel == 1)
+        {
+            vec3 H = normalize(L + V);
+            cosAlpha = max(dot(N, H), 0.0);
+        }
+        else
+        {
+            vec3 R = reflect(-L, N);
+            cosAlpha = max(dot(R, V), 0.0);
+        }
+
+        outSpecular = pow(cosAlpha, max(uShininess, 1.0));
+    }
+}
 
 
 void main()
@@ -164,76 +192,33 @@ void main()
 
 
         // ====================================================
-        // G. DIREZIONI DELLA LUCE E DELL'OSSERVATORE
+        // G-L. CONTRIBUTI DI ENTRAMBE LE LUCI (FLAT / PHONG)
         // ====================================================
-
-        // Dal frammento verso la luce.
-        vec3 L = normalize(
-            uLightPosition - vWorldPosition
-        );
 
         // Dal frammento verso la camera.
         vec3 V = normalize(
             uCameraPosition - vWorldPosition
         );
 
-        // Direzione della riflessione ideale.
-        vec3 R = reflect(-L, N);
-
-
-        // ====================================================
-        // H. CONTRIBUTO DIFFUSO
-        // ====================================================
-
-        float lambert = max(dot(N, L), 0.0);
-
-
-        // ====================================================
-        // I. CONTRIBUTO SPECULARE
-        // ====================================================
-
-        float specular = 0.0;
-
-        if (lambert > 0.0)
-        {
-            float cosAlpha = 0.0;
-            if (uSpecularModel == 1)
-            {
-                // Blinn-Phong: vettore halfway H tra direzione luce L e vista V.
-                vec3 H = normalize(L + V);
-                cosAlpha = max(dot(N, H), 0.0);
-            }
-            else
-            {
-                // Phong classico: riflessione ideale R rispetto alla vista V.
-                cosAlpha = max(dot(R, V), 0.0);
-            }
-
-            specular = pow(
-                cosAlpha,
-                max(uShininess, 1.0)
-            );
-        }
-
-
-        // ====================================================
-        // L. COMPOSIZIONE DELL'ILLUMINAZIONE
-        // ====================================================
+        float lambert1 = 0.0, spec1 = 0.0;
+        float lambert2 = 0.0, spec2 = 0.0;
+        evalLight(uLightPosition,  vWorldPosition, N, V, lambert1, spec1);
+        evalLight(uLightPosition2, vWorldPosition, N, V, lambert2, spec2);
 
         const float ambientIntensity  = 0.18;
-        const float diffuseIntensity  = 0.82;
-        const float specularIntensity = 0.40;
+        const float diffuseIntensity  = 0.50;
+        const float specularIntensity = 0.35;
 
-        // Luce ambientale + luce diffusa.
+        // Luce ambientale + luce diffusa combinata delle 2 sorgenti.
         lightFactor =
             ambientIntensity +
-            diffuseIntensity * lambert;
+            diffuseIntensity * (lambert1 + lambert2);
 
-        // Riflessione speculare.
+        // Riflessione speculare combinata delle 2 sorgenti.
         specularColor =
             specularIntensity *
             uSpecularColor *
-            specular;
+            (spec1 + spec2);
     }
 
 

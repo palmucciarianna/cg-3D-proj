@@ -77,10 +77,14 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
     shader_.setMatrix("uProjection", projection);
     // Invia la posizione dell'osservatore per il calcolo speculare (Blinn-Phong/Phong).
     shader_.setVec3("uCameraPosition", camera.position);
-    // Invia la posizione della sorgente luminosa puntiforme.
+    // Invia la posizione della prima sorgente luminosa puntiforme.
     shader_.setVec3("uLightPosition", lightPosition_);
-    // Associa il sampler 2D `uDiffuseTexture` alla texture unit 0 (`GL_TEXTURE0`).
+    // Invia la posizione della seconda sorgente luminosa puntiforme.
+    shader_.setVec3("uLightPosition2", lightPosition2_);
+    // Associa il sampler 2D `uDiffuseTexture` alla texture unit 0 (`GL_TEXTURE0`) e lega subito il fallback.
     shader_.setInt("uDiffuseTexture", 0);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, fallbackTexture_);
     // Imposta la modalità di rasterizzazione globale (linee per wireframe, riempimento per pieno).
     glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
 
@@ -178,15 +182,9 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
     // Assicura che il polygon mode torni a GL_FILL al termine del ciclo sugli oggetti.
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    // Se abilitato, disegna la sferetta gialla che indica la posizione della luce.
+    // Se abilitato, disegna le sferette che indicano la posizione delle due luci.
     if (showLightMarker_) {
-        // Costruisce la Model Matrix: traslazione nella posizione della luce e scala al raggio scelto.
-        glm::mat4 marker(1.0f);
-        marker = glm::translate(marker, lightPosition_);
-        marker = glm::scale(marker, glm::vec3(lightMarkerRadius_));
-        // Invia matrice e parametri visivi (giallo brillante, unlit, senza texture).
-        shader_.setMatrix("uModel", marker);
-        shader_.setVec3("uObjectColor", glm::vec3(1.0f,0.95f,0.12f));
+        // Parametri fissi dello shader per il marcatore (unlit, senza texture).
         shader_.setVec3("uDiffuseColor", glm::vec3(1.0f));
         shader_.setVec3("uSpecularColor", glm::vec3(0.0f));
         shader_.setFloat("uShininess", 1.0f);
@@ -194,11 +192,23 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
         shader_.setInt("uUseTexture", 0);
         shader_.setInt("uLighting", 0);
         shader_.setInt("uShadingMode", 2);
-        // Slega la texture sulla unit 0 per pulizia di stato.
+        // Collega la texture 1x1 bianca di fallback sulla unit 0 (evita warning driver macOS).
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, 0);
-        // Disegna la sfera segnaposto della luce.
-        lightMarker_.draw();
+        glBindTexture(GL_TEXTURE_2D, fallbackTexture_);
+
+        // Helper locale per disegnare un marcatore sferico alla posizione e colore indicati.
+        auto drawMarker = [&](const glm::vec3& pos, const glm::vec3& color) {
+            glm::mat4 marker(1.0f);
+            marker = glm::translate(marker, pos);
+            marker = glm::scale(marker, glm::vec3(lightMarkerRadius_));
+            shader_.setMatrix("uModel", marker);
+            shader_.setVec3("uObjectColor", color);
+            lightMarker_.draw();
+        };
+
+        // Luce 1 in giallo brillante, Luce 2 in ciano chiaro.
+        drawMarker(lightPosition_,  glm::vec3(1.0f, 0.95f, 0.12f));
+        drawMarker(lightPosition2_, glm::vec3(0.40f, 0.88f, 1.0f));
     }
     // Se la visualizzazione degli anchor è disattivata, termina qui.
     if (!showAnchor) return;

@@ -123,9 +123,10 @@ void GuiLayer::refreshAssetLists() {
     // Cerca la cartella models/ e raccoglie tutti i file con estensione .obj.
     const std::filesystem::path modelsDir = findAssetFolder("models");
     if (!modelsDir.empty()) {
-        for (const auto& entry : std::filesystem::directory_iterator(modelsDir)) {
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(modelsDir)) {
             if (entry.is_regular_file() && hasExtension(entry.path(), {".obj"})) {
-                availableModels_.push_back((std::filesystem::path("models") / entry.path().filename()).generic_string());
+                const auto rel = std::filesystem::relative(entry.path(), modelsDir);
+                availableModels_.push_back((std::filesystem::path("models") / rel).generic_string());
             }
         }
         // Ordina alfabeticamente i percorsi dei modelli trovati.
@@ -477,10 +478,33 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             ImGui::Checkbox("Skybox", &showCubemap_);
             // TRS mouse
             ImGui::Checkbox("Navigazione mouse", &navigationMode_);
-            ImGui::SeparatorText("Luce");
-            // Controlli per posizione nello spazio world e visibilità/raggio del marcatore luminoso.
+            ImGui::Checkbox("Collisioni camera", &collisionsEnabled_);
+            // Reset della scena alla situazione iniziale di lancio
+            if (ImGui::Button("Reset visita")) {
+                resetVisitRequested_ = true;
+                message_ = "Visita ripristinata alla posizione iniziale";
+            }
+            // Sorgenti di luce
+            ImGui::SeparatorText("Luci");
+            // Controlli per posizione nello spazio world della Luce 1.
             glm::vec3 p = renderer.lightPosition();
-            if (ImGui::DragFloat3("Posizione luce", &p.x, 0.1f)) renderer.setLightPosition(p);
+            if (ImGui::DragFloat3("Luce 1 (X,Y,Z)", &p.x, 0.1f)) renderer.setLightPosition(p);
+            // Controlli distinti per X, Y, Z della seconda sorgente luminosa sulla stessa riga (requisito GUI).
+            glm::vec3 p2 = renderer.lightPosition2();
+            bool l2Changed = false;
+            const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+            const float itemW = (ImGui::CalcItemWidth() - 2.0f * spacing) / 3.0f;
+            ImGui::SetNextItemWidth(itemW);
+            l2Changed |= ImGui::DragFloat("##L2X", &p2.x, 0.1f);
+            ImGui::SameLine(0.0f, spacing);
+            ImGui::SetNextItemWidth(itemW);
+            l2Changed |= ImGui::DragFloat("##L2Y", &p2.y, 0.1f);
+            ImGui::SameLine(0.0f, spacing);
+            ImGui::SetNextItemWidth(itemW);
+            l2Changed |= ImGui::DragFloat("##L2Z", &p2.z, 0.1f);
+            ImGui::SameLine(0.0f, spacing);
+            ImGui::TextUnformatted("Luce 2 (X,Y,Z)");
+            if (l2Changed) renderer.setLightPosition2(p2);
             bool marker = renderer.showLightMarker();
             if (ImGui::Checkbox("Mostra marcatore", &marker)) renderer.setShowLightMarker(marker);
             float radius = renderer.lightMarkerRadius();
@@ -494,6 +518,13 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
                 }
                 clearSelection();
                 message_ = "Scena svuotata";
+            }
+            ImGui::SameLine();
+            // Ripristina l'intera scena iniziale (museo + camera + luci come appena lanciata).
+            if (ImGui::Button("Ripristina scena")) {
+                resetSceneRequested_ = true;
+                clearSelection();
+                message_ = "Scena iniziale ripristinata";
             }
             ImGui::Separator();
             // Indicatori di stato per modalità spostamento (G) e riepilogo scorciatoie da tastiera.

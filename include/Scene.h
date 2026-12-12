@@ -112,6 +112,12 @@ struct Instance : Transform {
     glm::mat4 sourceTransform{1.0f};
 };
 
+// Bounding box allineato agli assi (Axis-Aligned Bounding Box) in spazio mondo.
+struct AABB {
+    glm::vec3 min{0.0f};
+    glm::vec3 max{0.0f};
+};
+
 // Un solo livello di raggruppamento: un Object contiene una o piu' Instance.
 struct Object : Transform {
     // Nome dell'oggetto visualizzato nella gerarchia della GUI.
@@ -120,6 +126,8 @@ struct Object : Transform {
     bool visible = true;
     // Selezionabilità complessiva dell'Object tramite Picker.
     bool selectable = true;
+    // Se true, la camera non può attraversare le parti visibili di questo Object (collisione AABB).
+    bool collidable = false;
     // Se true, l'Object e' disegnato ma non influenza lo zoom automatico F5.
     bool excludeFromAutoFit = false;
     // Matrice di normalizzazione (es. centraggio e scala unitaria applicata da ObjLoader).
@@ -149,6 +157,8 @@ public:
     const Object& object(std::size_t index) const { return objects_.at(index); }
     // Restituisce il vettore completo degli Object presenti nella scena.
     const std::vector<Object>& objects() const { return objects_; }
+    // Sostituisce istantaneamente gli Object della scena (usato per "Ripristina scena" senza ricaricare da disco).
+    void setObjects(const std::vector<Object>& objects) { objects_ = objects; }
     // Restituisce il numero totale di Object nella scena.
     std::size_t objectCount() const { return objects_.size(); }
     // Indici globali delle istanze: compatibilita' con utility e builder esistenti.
@@ -178,6 +188,10 @@ public:
     void removeObject(std::size_t objectIndex);
     // Rimuove una singola Instance tramite indice globale (eliminando l'Object se resta vuoto).
     void removeInstance(std::size_t flatIndex);
+    // Restituisce gli AABB in spazio mondo di tutte le parti visibili degli Object collidibili.
+    std::vector<AABB> collidableAABBs() const;
+    // Risolve la collisione sfera-AABB spingendo `center` fuori da eventuali ostacoli (con scorrimento).
+    static bool resolveSphereCollision(glm::vec3& center, float radius, const std::vector<AABB>& boxes);
 private:
     // Archivio proprietario delle geometrie GPU condivise (unique_ptr per evitare copie/spostamenti invalidi).
     std::vector<std::unique_ptr<Geometry>> geometries_;

@@ -173,8 +173,17 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) right -= step;
         if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vertical += step;
         if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vertical -= step;
-        // Applica la traslazione alla camera in modalità Free Look.
-        camera.moveFreeLook(forward, right, vertical);
+        // Calcola lo spostamento desiderato e risolve le collisioni sfera-AABB se abilitate.
+        // COLLISIONI
+        glm::vec3 delta = camera.freeLookMoveDelta(forward, right, vertical);
+        if (gui.collisionsEnabled()) {
+            glm::vec3 candidate = camera.position + delta;
+            Scene::resolveSphereCollision(candidate, 0.45f, scene.collidableAABBs());
+            if (candidate.y < 0.55f) candidate.y = 0.55f;
+            delta = candidate - camera.position;
+        }
+        
+        camera.applyResolvedMove(delta);
         // F5 esce dal Free Look e attiva le quattro viste.
         const bool f5 = glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS;
         if (f5 && !input.previousF5) {
@@ -252,17 +261,37 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
             if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
                 viewportManager.movePerspective(0, 0, -step);
         } else {
-        // Vista singola: frecce orbitano e WASD+QE muovono la camera principale.
+        // Vista singola: frecce orbitano e WASD+QE muovono la camera principale (con collisioni AABB).
+        const bool hadOrbit =
+            glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS ||
+            glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS ||
+            glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS ||
+            glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS;
         if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) camera.orbit(-dt, 0);
         if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) camera.orbit(dt, 0);
         if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) camera.orbit(0, dt);
         if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) camera.orbit(0, -dt);
-        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) camera.moveLocal(5*dt,0,0);
-        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) camera.moveLocal(-5*dt,0,0);
-        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) camera.moveLocal(0,-5*dt,0);
-        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) camera.moveLocal(0,5*dt,0);
-        if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) camera.moveLocal(0,0,5*dt);
-        if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) camera.moveLocal(0,0,-5*dt);
+        if (hadOrbit && gui.collisionsEnabled()) {
+            Scene::resolveSphereCollision(camera.position, 0.45f, scene.collidableAABBs());
+            if (camera.position.y < 0.55f) camera.position.y = 0.55f;
+        }
+        float fwd = 0.0f, rgt = 0.0f, vrt = 0.0f;
+        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) fwd += 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) fwd -= 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) rgt += 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) rgt -= 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vrt += 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vrt -= 5.0f * dt;
+        if (fwd != 0.0f || rgt != 0.0f || vrt != 0.0f) {
+            glm::vec3 delta = camera.localMoveDelta(fwd, rgt, vrt);
+            if (gui.collisionsEnabled()) {
+                glm::vec3 candidate = camera.position + delta;
+                Scene::resolveSphereCollision(candidate, 0.45f, scene.collidableAABBs());
+                if (candidate.y < 0.55f) candidate.y = 0.55f;
+                delta = candidate - camera.position;
+            }
+            camera.applyResolvedMove(delta);
+        }
         }
 
 
