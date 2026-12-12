@@ -19,9 +19,11 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 
 class Scene;
+class TextureLibrary;
 
 // Costruisce oggetti composti nel loro riferimento locale.
 // La posizione nella scena viene scelta dal chiamante tramite Object::setTRS().
@@ -55,5 +57,13 @@ public:
     static std::size_t creaPalazzo(
         Scene& scene,
         std::size_t cubeGeometry
+    );
+
+    // Costruisce il Museo 3D diviso in 3 sale con divisori temporanei, porta d'ingresso, pavimento con tiling,
+    // muri perimetrali (lucernario aperto verso la Skybox), quadri con cornici, piedistalli, sculture procedurali e modelli OBJ.
+    static void creaMuseo(
+        Scene& scene,
+        TextureLibrary& textures,
+        const std::array<std::size_t, 7>& geometryIds
     );
 };

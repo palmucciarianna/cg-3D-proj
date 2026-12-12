@@ -49,70 +49,6 @@
 #include "InputController.h"
 
 // ============================================================================
-// Helper Impostazione Materiale Base
-// ============================================================================
-void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, float shine)
-{
-    // Recuperiamo l'istanza dalla scena.
-    Instance& obj = scene.instance(index);
-
-    // Colore diffuso del materiale.
-    obj.material.diffuseColor = diffuse;
-
-    // Colore della riflessione speculare.
-    obj.material.specularColor = glm::vec3(0.65f);
-
-    // Esponente della riflessione speculare.
-    obj.material.shininess = shine;
-
-    // Attiviamo l'illuminazione.
-    obj.material.lighting = true;
-
-    // Modalità di shading: 2 = Phong.
-    obj.material.shadingMode = 2;
-}
-
-// Builder procedurale del cagnolino stile Jeff Koons (pronto per l'allestimento del museo).
-static std::size_t creaBalloonDog(Scene& scene, std::size_t sphereGeometry) {
-    // Crea un unico Object contenitore per tutte le parti del cagnolino.
-    const std::size_t dogId = scene.addObject("BalloonDog");
-
-    // Lambda helper che aggiunge una parte ellissoidale (sfera scalata) con materiale lucido.
-    auto addBalloonPart = [&](const char* name,
-                              glm::vec3 pos, glm::vec3 rot, glm::vec3 scale) {
-        const std::size_t partId = scene.addPart(dogId, sphereGeometry, name);
-        auto& p = scene.object(dogId).instances[partId];
-        p.setTRS(pos, rot, scale);
-        p.useUniformColor = true;
-        p.color = glm::vec3(0.92f, 0.12f, 0.55f);
-        p.material.lighting = true;
-        p.material.shadingMode = 2;
-        p.material.specularColor = glm::vec3(1.0f);
-        p.material.shininess = 128.0f;
-    };
-
-    // Corpo e collo.
-    addBalloonPart("Corpo",       { 0.00f, 0.78f,  0.00f}, {  0, 0,   0}, {0.62f, 0.21f, 0.21f});
-    addBalloonPart("Collo",       { 0.52f, 1.18f,  0.00f}, {  0, 0,  -8}, {0.19f, 0.42f, 0.19f});
-    // Muso e naso.
-    addBalloonPart("Muso",        { 0.76f, 1.50f,  0.00f}, {  0, 0, -10}, {0.36f, 0.20f, 0.20f});
-    addBalloonPart("Naso",        { 1.12f, 1.46f,  0.00f}, {  0, 0,   0}, {0.06f, 0.06f, 0.06f});
-    // Orecchie.
-    addBalloonPart("OrecchioDx",  { 0.48f, 1.86f,  0.14f}, { 12, 0,  10}, {0.15f, 0.38f, 0.15f});
-    addBalloonPart("OrecchioSx",  { 0.48f, 1.86f, -0.14f}, {-12, 0,  10}, {0.15f, 0.38f, 0.15f});
-    // Quattro zampe.
-    addBalloonPart("ZampaAntDx",  { 0.46f, 0.40f,  0.15f}, { 10, 0, -10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaAntSx",  { 0.46f, 0.40f, -0.15f}, {-10, 0, -10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaPostDx", {-0.46f, 0.40f,  0.15f}, { 10, 0,  10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaPostSx", {-0.46f, 0.40f, -0.15f}, {-10, 0,  10}, {0.17f, 0.42f, 0.17f});
-    // Coda e puntina.
-    addBalloonPart("Coda",        {-0.60f, 1.12f,  0.00f}, {  0, 0,  18}, {0.12f, 0.34f, 0.12f});
-    addBalloonPart("Codino",      {-0.72f, 1.46f,  0.00f}, {  0, 0,   0}, {0.05f, 0.05f, 0.05f});
-
-    return dogId;
-}
-
-// ============================================================================
 // Funzione Principale (Entry Point)
 // ============================================================================
 int main() {
@@ -176,22 +112,36 @@ int main() {
 
         // Un solo oggetto espositivo iniziale (Fossile Raptor) adatto al Museo;
         // il resto della scena può essere esplorato o aggiunto tramite Dear ImGui.
-        {
-            const std::size_t before = scene.objectCount();
-            ObjLoader::loadInto(scene, textures, "models/raptor_01.obj", true);
-            if (scene.objectCount() > before) {
-                scene.object(before).setTRS(glm::vec3(0.0f, 0.8f, 0.0f), glm::vec3(0.0f, -25.0f, 0.0f), glm::vec3(2.2f));
-            }
-        }
+        // {
+        //     const std::size_t before = scene.objectCount();
+        //     ObjLoader::loadInto(scene, textures, "models/base/raptor_01/raptor_01.obj", true);
+        //     if (scene.objectCount() > before) {
+        //         scene.object(before).setTRS(glm::vec3(0.0f, 0.8f, 0.0f), glm::vec3(0.0f, -25.0f, 0.0f), glm::vec3(2.2f));
+        //         scene.object(before).collidable = true;
+        //     }
+        // }
+
+        // Costruisce la scena completa del Museo 3D (3 sale con divisori temporanei, porta,
+        // pavimento con tiling, quadri, opere Smithsonian/Sketchfab/PolyPizza e 4 sculture procedurali).
+        GeneraAmbiente::creaMuseo(scene, textures, geometryIds);
+        // Salva uno snapshot leggero in RAM degli Object iniziali per ripristinare la scena istantaneamente.
+        const std::vector<Object> initialObjects = scene.objects();
 
         // 3. CAMERA E ILLUMINAZIONE.
-        // Imposta posizione iniziale della camera, punto osservato (target) e campo visivo verticale (FOV).
-        camera.position = glm::vec3(0.0f, 2.2f, 5.2f);
-        camera.target = glm::vec3(0.0f, 0.8f, 0.0f);
-        camera.fovDegrees = 55.0f;
+        // Imposta posizione iniziale della camera all'ingresso della Sala 1 (guardando il corridoio).
+        // Utile in caso di reset della visita
+        const glm::vec3 initialCamPos(-21.5f, 2.2f, 0.0f);
+        const glm::vec3 initialCamTarget(-4.0f, 1.5f, 0.0f);
+        const float initialCamFov = 58.0f;
+        camera.position = initialCamPos;
+        camera.target = initialCamTarget;
+        camera.fovDegrees = initialCamFov;
         
-        // Posiziona la sorgente luminosa puntiforme principale nello spazio world.
-        renderer.setLightPosition(glm::vec3(5.0f, 10.0f, 7.0f));
+        // Posiziona le due sorgenti luminose puntiformi nello spazio world (Luce 2 dentro Sfera in Gabbia!).
+        const glm::vec3 initialLight1(-4.0f, 5.5f, 0.0f);
+        const glm::vec3 initialLight2(17.5f, 1.95f, 2.5f);
+        renderer.setLightPosition(initialLight1);
+        renderer.setLightPosition2(initialLight2);
         
         // Inizializza il layer ImGui collegandolo a finestra, scena, primitive e libreria texture.
         GuiLayer gui(window,scene,geometryIds,textures);
@@ -230,6 +180,21 @@ int main() {
             // Avvia un nuovo frame ImGui e costruisce i pannelli dell'interfaccia utente.
             gui.beginFrame();
             gui.draw(renderer, input.moveMode(), input.moving());
+            // Se richiesto dall'utente tramite pulsante "Reset visita", ripristina la camera iniziale.
+            if (gui.consumeResetVisit()) {
+                camera.position = initialCamPos;
+                camera.target = initialCamTarget;
+                camera.fovDegrees = initialCamFov;
+            }
+            // Se richiesto dall'utente tramite pulsante "Ripristina scena", ripristina istantaneamente lo snapshot iniziale.
+            if (gui.consumeResetScene()) {
+                scene.setObjects(initialObjects);
+                camera.position = initialCamPos;
+                camera.target = initialCamTarget;
+                camera.fovDegrees = initialCamFov;
+                renderer.setLightPosition(initialLight1);
+                renderer.setLightPosition2(initialLight2);
+            }
 
             // Il raggio cliccabile segue il diametro visivo dell'anchor.
             picker.setAnchorPickRadiusPixels(renderer.anchorSizePixels() * 0.5f + 2.0f);

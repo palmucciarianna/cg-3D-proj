@@ -17,6 +17,7 @@
 // ============================================================================
 
 #include "GeneraAmbiente.h"
+#include "MuseoBuilder.h"
 #include "Scene.h"
 
 #include <glm/glm.hpp>
@@ -162,4 +163,15 @@ std::size_t GeneraAmbiente::creaPalazzo(
 
     // 3. Restituisce l'indice dell'Object "Palazzo" completo.
     return palazzoId;
+}
+
+// ============================================================================
+// Costruzione del Museo 3D (3 Sale + Divisori Temporanei + Opere)
+// ============================================================================
+void GeneraAmbiente::creaMuseo(
+    Scene& scene,
+    TextureLibrary& textures,
+    const std::array<std::size_t, 7>& geometryIds)
+{
+    MuseoBuilder::build(scene, textures, geometryIds);
 }

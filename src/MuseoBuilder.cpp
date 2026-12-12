@@ -1,0 +1,286 @@
+#include "MuseoBuilder.h"
+#include "ScultureMuseo.h"
+#include "Scene.h"
+#include "TextureLibrary.h"
+#include "ObjLoader.h"
+
+#include <glm/glm.hpp>
+#include <exception>
+#include <string>
+
+void MuseoBuilder::build(
+    Scene& scene,
+    TextureLibrary& textures,
+    const std::array<std::size_t, 7>& geometryIds)
+{
+    const std::size_t cubeGeometry  = geometryIds[0];
+    const std::size_t planeGeometry = geometryIds[1];
+
+    auto tryTex = [&](const std::string& path) -> std::shared_ptr<Texture2D> {
+        try {
+            return textures.load(path);
+        } catch (const std::exception&) {
+            return nullptr;
+        }
+    };
+
+    const auto texFloor = tryTex("textures/grey-cement.jpg");
+    const auto texBrick = tryTex("textures/muromattoni.jpg");
+
+    auto addBox = [&](const std::string& name,
+                      const glm::vec3& pos,
+                      const glm::vec3& scale,
+                      const glm::vec3& color,
+                      const std::shared_ptr<Texture2D>& tex,
+                      const glm::vec2& tiling,
+                      bool collidable,
+                      bool excludeAutoFit = true) -> std::size_t {
+        const std::size_t id = scene.addObject(name);
+        Object& obj = scene.object(id);
+        obj.collidable = collidable;
+        obj.excludeFromAutoFit = excludeAutoFit;
+        const std::size_t partId = scene.addPart(id, cubeGeometry, name);
+        Instance& inst = obj.instances[partId];
+        inst.setTRS(pos, glm::vec3(0.0f), scale);
+        inst.useUniformColor = false;
+        inst.material.lighting = true;
+        inst.material.shadingMode = 2;
+        inst.material.diffuseColor = color;
+        inst.material.specularColor = glm::vec3(0.18f);
+        inst.material.shininess = 16.0f;
+        if (tex) {
+            inst.material.diffuseTexture = tex;
+            inst.material.useTexture = true;
+            inst.material.uvTiling = tiling;
+        }
+        return id;
+    };
+
+    auto addPedestal = [&](const std::string& name, float x, float z,
+                           float halfW = 0.75f, float height = 1.0f, float halfD = 0.75f) -> float {
+        const std::size_t id = scene.addObject(name);
+        Object& obj = scene.object(id);
+        obj.collidable = true;
+        obj.anchorAtPivot = true;
+
+        const std::size_t pBase = scene.addPart(id, cubeGeometry, "Base");
+        auto& b = obj.instances[pBase];
+        b.setTRS(glm::vec3(0.0f, 0.08f, 0.0f), glm::vec3(0.0f), glm::vec3(halfW * 1.08f, 0.08f, halfD * 1.08f));
+        b.material.diffuseColor = glm::vec3(0.22f, 0.22f, 0.24f);
+        b.material.specularColor = glm::vec3(0.30f);
+        b.material.shininess = 24.0f;
+        b.material.shadingMode = 2;
+
+        // Termina esattamente sotto il Piano (y = height - 0.08) per evitare z-fighting.
+        const float bodyH = height - 0.24f;
+        const std::size_t pBody = scene.addPart(id, cubeGeometry, "Colonna");
+        auto& c = obj.instances[pBody];
+        c.setTRS(glm::vec3(0.0f, 0.16f + bodyH * 0.5f, 0.0f), glm::vec3(0.0f), glm::vec3(halfW, bodyH * 0.5f, halfD));
+        c.material.diffuseColor = glm::vec3(0.84f, 0.82f, 0.78f);
+        c.material.specularColor = glm::vec3(0.45f);
+        c.material.shininess = 48.0f;
+        c.material.shadingMode = 2;
+
+        const std::size_t pTop = scene.addPart(id, cubeGeometry, "Piano");
+        auto& t = obj.instances[pTop];
+        t.setTRS(glm::vec3(0.0f, height - 0.04f, 0.0f), glm::vec3(0.0f), glm::vec3(halfW * 1.05f, 0.04f, halfD * 1.05f));
+        t.material.diffuseColor = glm::vec3(0.28f, 0.26f, 0.24f);
+        t.material.specularColor = glm::vec3(0.35f);
+        t.material.shininess = 32.0f;
+        t.material.shadingMode = 2;
+
+        obj.setTRS(glm::vec3(x, 0.0f, z));
+        return height;
+    };
+
+    auto addPainting = [&](const std::string& name, const glm::vec3& pos, float rotY,
+                           float width, float height, const std::string& texPath) {
+        const std::size_t id = scene.addObject(name);
+        Object& obj = scene.object(id);
+        obj.anchorAtPivot = true;
+
+        const float hw = width * 0.5f;
+        const float hh = height * 0.5f;
+        const float border = 0.08f;
+
+        auto addBar = [&](const std::string& partName, const glm::vec3& p, const glm::vec3& s) {
+            const std::size_t pid = scene.addPart(id, cubeGeometry, partName);
+            auto& inst = obj.instances[pid];
+            inst.setTRS(p, glm::vec3(0.0f), s);
+            inst.material.diffuseColor = glm::vec3(0.38f, 0.24f, 0.12f);
+            inst.material.specularColor = glm::vec3(0.45f);
+            inst.material.shininess = 40.0f;
+            inst.material.shadingMode = 2;
+        };
+        addBar("CorniceSopra",    glm::vec3(0.0f,  hh + border * 0.5f, 0.0f), glm::vec3(hw + border, border * 0.5f, 0.05f));
+        addBar("CorniceSotto",    glm::vec3(0.0f, -hh - border * 0.5f, 0.0f), glm::vec3(hw + border, border * 0.5f, 0.05f));
+        addBar("CorniceSinistra", glm::vec3(-hw - border * 0.5f, 0.0f, 0.0f), glm::vec3(border * 0.5f, hh, 0.05f));
+        addBar("CorniceDestra",   glm::vec3( hw + border * 0.5f, 0.0f, 0.0f), glm::vec3(border * 0.5f, hh, 0.05f));
+
+        const std::size_t canvasId = scene.addPart(id, planeGeometry, "Tela");
+        auto& canvas = obj.instances[canvasId];
+        canvas.setTRS(glm::vec3(0.0f, 0.0f, 0.02f), glm::vec3(90.0f, 0.0f, 0.0f), glm::vec3(width, 1.0f, height));
+        canvas.material.diffuseColor = glm::vec3(1.0f);
+        canvas.material.specularColor = glm::vec3(0.10f);
+        canvas.material.shininess = 8.0f;
+        canvas.material.shadingMode = 2;
+        if (const auto tex = tryTex(texPath)) {
+            canvas.material.diffuseTexture = tex;
+            canvas.material.useTexture = true;
+        }
+
+        obj.setTRS(pos, glm::vec3(0.0f, rotY, 0.0f));
+    };
+
+    auto placeObj = [&](const std::string& path, const glm::vec3& pos,
+                        float rotY, float scale, bool collidable = true) {
+        const std::size_t before = scene.objectCount();
+        try {
+            ObjLoader::loadInto(scene, textures, path, true);
+            if (scene.objectCount() > before) {
+                Object& obj = scene.object(before);
+                obj.setTRS(pos, glm::vec3(0.0f, rotY, 0.0f), glm::vec3(scale));
+                obj.collidable = collidable;
+            }
+        } catch (const std::exception&) {
+        }
+    };
+
+    // ========================================================================
+    // 1. STRUTTURA DI FONDO DEL MUSEO (Pavimento con Tiling + Muri + Porta + Lucernario)
+    // ========================================================================
+    // Terreno/piazzale esterno esteso fino all'orizzonte (sotto il museo a y = -0.02, niente z-fighting).
+    addBox("TerrenoEsterno", glm::vec3(0.0f, -0.07f, 0.0f), glm::vec3(120.0f, 0.05f, 120.0f),
+           glm::vec3(0.55f, 0.57f, 0.54f), texFloor, glm::vec2(48.0f, 48.0f), true, true);
+    // Cima a y = -0.005f per evitare z-fighting con le basi poggiate a y = 0.
+    addBox("PavimentoMuseo", glm::vec3(0.0f, -0.055f, 0.0f), glm::vec3(24.0f, 0.05f, 12.0f),
+           glm::vec3(0.92f), texFloor, glm::vec2(12.0f, 6.0f), true);
+
+    addBox("PareteNord",  glm::vec3(  0.0f, 3.0f, -12.0f), glm::vec3(24.0f, 3.0f, 0.3f), glm::vec3(0.95f), texBrick, glm::vec2(12.0f, 3.0f), true);
+    addBox("PareteSud_Ovest", glm::vec3(-20.75f, 3.0f, 12.0f), glm::vec3(3.25f, 3.0f, 0.3f), glm::vec3(0.95f), texBrick, glm::vec2(2.0f, 3.0f), true);
+    addBox("PareteSud_Est",   glm::vec3(  4.75f, 3.0f, 12.0f), glm::vec3(19.25f, 3.0f, 0.3f), glm::vec3(0.95f), texBrick, glm::vec2(10.0f, 3.0f), true);
+    addBox("PareteSud_SopraPorta", glm::vec3(-16.0f, 4.8f, 12.0f), glm::vec3(1.5f, 1.2f, 0.3f), glm::vec3(0.95f), texBrick, glm::vec2(1.0f, 1.0f), true);
+    addBox("Porta_StipiteSx",   glm::vec3(-17.42f, 1.8f, 12.0f), glm::vec3(0.10f, 1.8f, 0.36f), glm::vec3(0.32f, 0.20f, 0.10f), nullptr, glm::vec2(1.0f), true);
+    addBox("Porta_StipiteDx",   glm::vec3(-14.58f, 1.8f, 12.0f), glm::vec3(0.10f, 1.8f, 0.36f), glm::vec3(0.32f, 0.20f, 0.10f), nullptr, glm::vec2(1.0f), true);
+    addBox("Porta_Architrave",  glm::vec3(-16.0f,  3.68f, 12.0f), glm::vec3(1.52f, 0.12f, 0.36f), glm::vec3(0.32f, 0.20f, 0.10f), nullptr, glm::vec2(1.0f), true);
+    addBox("PareteOvest", glm::vec3(-24.0f, 3.0f,   0.0f), glm::vec3(0.3f,  3.0f, 12.0f), glm::vec3(0.95f), texBrick, glm::vec2(6.0f,  3.0f), true);
+    addBox("PareteEst",   glm::vec3( 24.0f, 3.0f,   0.0f), glm::vec3(0.3f,  3.0f, 12.0f), glm::vec3(0.95f), texBrick, glm::vec2(6.0f,  3.0f), true);
+
+    addBox("SoffittoNord", glm::vec3(  0.0f, 6.1f, -9.5f), glm::vec3(24.0f, 0.15f, 2.5f), glm::vec3(0.30f, 0.30f, 0.33f), nullptr, glm::vec2(1.0f), false);
+    addBox("SoffittoSud",  glm::vec3(  0.0f, 6.1f,  9.5f), glm::vec3(24.0f, 0.15f, 2.5f), glm::vec3(0.30f, 0.30f, 0.33f), nullptr, glm::vec2(1.0f), false);
+
+    // ========================================================================
+    // 2. MURI DIVISORI TEMPORANEI TRA LE 3 SALE (bassi, facilmente rimovibili)
+    // ========================================================================
+    // TEMPORANEO: muretti divisori bassi (h = 1.1m) con ampio passaggio centrale (z in [-3.5, +3.5]).
+    addBox("DivisorioTemp_Sala1_2_Nord", glm::vec3(-8.0f, 0.55f, -7.75f), glm::vec3(0.18f, 0.55f, 4.25f), glm::vec3(0.75f, 0.72f, 0.68f), nullptr, glm::vec2(1.0f), true);
+    addBox("DivisorioTemp_Sala1_2_Sud",  glm::vec3(-8.0f, 0.55f,  7.75f), glm::vec3(0.18f, 0.55f, 4.25f), glm::vec3(0.75f, 0.72f, 0.68f), nullptr, glm::vec2(1.0f), true);
+    addBox("DivisorioTemp_Sala2_3_Nord", glm::vec3( 8.0f, 0.55f, -7.75f), glm::vec3(0.18f, 0.55f, 4.25f), glm::vec3(0.75f, 0.72f, 0.68f), nullptr, glm::vec2(1.0f), true);
+    addBox("DivisorioTemp_Sala2_3_Sud",  glm::vec3( 8.0f, 0.55f,  7.75f), glm::vec3(0.18f, 0.55f, 4.25f), glm::vec3(0.75f, 0.72f, 0.68f), nullptr, glm::vec2(1.0f), true);
+
+    // ========================================================================
+    // 3. SALA 1 (OVEST, x in [-24, -8]) - STORIA NATURALE & ACCOGLIENZA
+    // ========================================================================
+    placeObj("models/sketchfab/meeting-table/meeting 2.obj", glm::vec3(-20.5f, 0.55f, 8.5f), 0.0f, 1.4f, true);
+    placeObj("models/sketchfab/side_chair/side_chair.obj", glm::vec3(-20.5f, 0.50f, 10.2f), 180.0f, 0.55f, true);
+    placeObj("models/polypizza/cardboard_boxes/polypizza_zt2wlyypml.obj", glm::vec3(-22.5f, 0.50f, 9.5f), 25.0f, 0.65f, true);
+
+    {
+        const float h = addPedestal("Piedistallo_Triceratopo", -19.0f, -4.5f, 0.95f, 1.0f, 0.95f);
+        placeObj("models/smithsonian/triceratops/Triceratops_horridus_Marsh_1889-150k.obj", glm::vec3(-19.0f, h + 0.75f, -4.5f), 30.0f, 0.95f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Raptor", -13.0f, -4.5f, 0.85f, 1.0f, 0.85f);
+        placeObj("models/base/raptor_01/raptor_01.obj", glm::vec3(-13.0f, h + 0.75f, -4.5f), -30.0f, 0.95f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Granchio", -19.0f, 4.2f, 0.70f, 1.05f, 0.70f);
+        placeObj("models/smithsonian/potamon/Potamon_-Acanthothelphusa-_niloticum-150k.obj", glm::vec3(-19.0f, h + 0.45f, 4.2f), 15.0f, 0.65f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Madrepora", -13.0f, 4.2f, 0.70f, 1.05f, 0.70f);
+        placeObj("models/smithsonian/madrepora_turgida/madrepora_turgida-150k.obj", glm::vec3(-13.0f, h + 0.55f, 4.2f), -20.0f, 0.70f, true);
+    }
+
+    addPainting("Quadro_Mare",     glm::vec3(-16.0f, 2.8f, -11.65f),  0.0f, 3.2f, 2.2f, "textures/texture_mare.jpg");
+    addPainting("Quadro_Bandiera", glm::vec3(-23.65f, 2.8f,  0.0f),  90.0f, 2.6f, 1.8f, "textures/bandiera_italiana.jpg");
+
+    // ========================================================================
+    // 4. SALA 2 (CENTRO, x in [-8, +8]) - RITRATTI STORICI & ARTE ORIENTALE
+    // ========================================================================
+    {
+        const float h = addPedestal("Piedistallo_HelenKeller", -4.5f, -7.8f, 0.70f, 1.15f, 0.70f);
+        placeObj("models/smithsonian/helen_keller/HK_NPG_75_16-150k.obj", glm::vec3(-4.5f, h + 0.70f, -7.8f), 0.0f, 0.75f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Capitello", 0.0f, -7.8f, 0.70f, 1.05f, 0.70f);
+        placeObj("models/sketchfab/auzon_chapiteau_1/auzon_chapiteau_1.obj", glm::vec3(0.0f, h + 0.65f, -7.8f), 0.0f, 0.70f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Lincoln", 4.5f, -7.8f, 0.70f, 1.15f, 0.70f);
+        placeObj("models/smithsonian/abraham_lincoln/abraham-lincoln-mills-life-mask-150k.obj", glm::vec3(4.5f, h + 0.70f, -7.8f), 0.0f, 0.75f, true);
+    }
+
+    {
+        const float h = addPedestal("Piedistallo_Buddha", -4.5f, 7.8f, 0.75f, 1.10f, 0.75f);
+        placeObj("models/smithsonian/cosmic_buddha/cosmic-buddha-laser-scan-150k.obj", glm::vec3(-4.5f, h + 0.85f, 7.8f), 180.0f, 0.90f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_ElefanteZun", 0.0f, 7.8f, 0.75f, 1.10f, 0.75f);
+        placeObj("models/smithsonian/elephant_zun/elephant_zun-150k.obj", glm::vec3(0.0f, h + 0.60f, 7.8f), 180.0f, 0.75f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Vaso", 4.5f, 7.8f, 0.70f, 1.10f, 0.70f);
+        placeObj("models/smithsonian/f1980_194/f1980_194-150k.obj", glm::vec3(4.5f, h + 0.75f, 7.8f), 180.0f, 0.80f, true);
+    }
+
+    addBox("PanchinaSala2", glm::vec3(0.0f, 0.25f, 0.0f), glm::vec3(1.6f, 0.25f, 0.55f),
+           glm::vec3(0.45f, 0.28f, 0.14f), nullptr, glm::vec2(1.0f), true, false);
+    addPainting("Quadro_NotteOro", glm::vec3(-3.0f, 2.8f, -11.65f), 0.0f, 3.0f, 2.1f, "textures/quadro_notte_oro.jpg");
+    addPainting("Quadro_Mondrian", glm::vec3( 3.0f, 2.8f, -11.65f), 0.0f, 3.0f, 2.1f, "textures/quadro_mondrian.png");
+
+    // ========================================================================
+    // 5. SALA 3 (EST, x in [+8, +24]) - ARTE MODERNA & SCULTURE PROCEDURALI
+    // ========================================================================
+    {
+        const float h = addPedestal("Piedistallo_Hug", 12.0f, -7.8f, 0.75f, 1.05f, 0.75f);
+        placeObj("models/sketchfab/hug-sculpture-photoscan/hug.obj", glm::vec3(12.0f, h + 0.75f, -7.8f), 0.0f, 0.80f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Figure8", 19.5f, -7.8f, 0.75f, 1.05f, 0.75f);
+        placeObj("models/sketchfab/figure_8_sculpture/figure_8_sculpture.obj", glm::vec3(19.5f, h + 0.75f, -7.8f), -25.0f, 0.80f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Abstract", 12.0f, 7.8f, 0.75f, 1.05f, 0.75f);
+        placeObj("models/sketchfab/abstract_sculpture/abstract_sculpture.obj", glm::vec3(12.0f, h + 0.75f, 7.8f), 180.0f, 0.80f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_Mandelbox", 19.5f, 7.8f, 0.75f, 1.05f, 0.75f);
+        placeObj("models/sketchfab/mandelbox_core_1_3__procedural_3d_fractal/mandelbox_core_1_3__procedural_3d_fractal.obj", glm::vec3(19.5f, h + 0.75f, 7.8f), 145.0f, 0.80f, true);
+    }
+    {
+        const float h = addPedestal("Piedistallo_SpiralCube", 21.5f, 0.0f, 0.75f, 1.05f, 0.75f);
+        placeObj("models/sketchfab/coffetable-sculpture/SpiralCube_2b.obj", glm::vec3(21.5f, h + 0.70f, 0.0f), -90.0f, 0.75f, true);
+    }
+
+    // 4 sculture procedurali su piedistallo al centro della Sala 3 (via ScultureMuseo).
+    {
+        const float h = addPedestal("Piedistallo_ConiEquilibrio", 13.5f, -2.5f, 0.70f, 0.90f, 0.70f);
+        ScultureMuseo::creaConiInEquilibrio(scene, geometryIds[6], glm::vec3(13.5f, h, -2.5f));
+    }
+    {
+        const float h = addPedestal("Piedistallo_TotemCubi", 13.5f, 2.5f, 0.70f, 0.90f, 0.70f);
+        ScultureMuseo::creaTotemCubi(scene, geometryIds, glm::vec3(13.5f, h, 2.5f));
+    }
+    {
+        const float h = addPedestal("Piedistallo_Monolite", 17.5f, -2.5f, 0.70f, 0.90f, 0.70f);
+        ScultureMuseo::creaMonoliteCubista(scene, cubeGeometry, glm::vec3(17.5f, h, -2.5f));
+    }
+    {
+        const float h = addPedestal("Piedistallo_SferaGabbia", 17.5f, 2.5f, 0.70f, 0.90f, 0.70f);
+        ScultureMuseo::creaSferaInGabbia(scene, geometryIds, glm::vec3(17.5f, h, 2.5f));
+    }
+
+    addPainting("Quadro_Topolino", glm::vec3( 16.0f, 2.8f, -11.65f),   0.0f, 2.4f, 2.4f, "textures/topolino.jpg");
+    addPainting("Quadro_Steve",    glm::vec3( 23.65f, 2.8f,  0.0f),  -90.0f, 2.4f, 2.4f, "textures/steve.jpg");
+}
