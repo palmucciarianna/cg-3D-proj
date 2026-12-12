@@ -89,6 +89,8 @@ GuiLayer::GuiLayer(GLFWwindow* window, Scene& scene,
     IMGUI_CHECKVERSION();
     // Crea il contesto globale di Dear ImGui e imposta il tema scuro predefinito.
     ImGui::CreateContext();
+    // Disabilita il salvataggio su imgui.ini così ad ogni riapertura la finestra torna in alto a sinistra.
+    ImGui::GetIO().IniFilename = nullptr;
     ImGui::StyleColorsDark();
 #ifdef _WIN32
     // Su Windows carica il font Segoe UI per una migliore leggibilità ad alta risoluzione.
@@ -134,6 +136,7 @@ void GuiLayer::refreshAssetLists() {
     const std::filesystem::path texturesDir = findAssetFolder("textures");
     if (!texturesDir.empty()) {
         for (const auto& entry : std::filesystem::directory_iterator(texturesDir)) {
+            // Movimento della imgui (TRS)
             if (entry.is_regular_file() && hasExtension(entry.path(), {".png", ".jpg", ".jpeg"})) {
                 availableTextures_.push_back((std::filesystem::path("textures") / entry.path().filename()).generic_string());
             }
@@ -456,8 +459,10 @@ void GuiLayer::drawMaterials() {
 // Disegno Finestra Principale e Tab Bar
 // ============================================================================
 void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
-    // Imposta la dimensione iniziale della finestra principale solo al primo avvio.
-    ImGui::SetNextWindowSize(ImVec2(435, 700), ImGuiCond_FirstUseEver);
+    // Posiziona la finestra in alto a sinistra al primo avvio, lasciandola poi liberamente spostabile.
+    ImGui::SetNextWindowPos(ImVec2(12.0f, 12.0f), ImGuiCond_FirstUseEver);
+    // Imposta la dimensione compatta della finestra principale (come in foto) all'apertura.
+    ImGui::SetNextWindowSize(ImVec2(370, 440), ImGuiCond_FirstUseEver);
     ImGui::Begin("Scena 3D - Object e Instance");
     if (ImGui::BeginTabBar("Pannelli")) {
         // Tab 1: impostazioni globali di scena, camera, luce e legenda comandi.
@@ -470,6 +475,7 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             if (ImGui::SliderFloat("Dimensione anchor (pixel)", &anchorPixels, 3.0f, 35.0f, "%.0f"))
                 renderer.setAnchorSizePixels(anchorPixels);
             ImGui::Checkbox("Skybox", &showCubemap_);
+            // TRS mouse
             ImGui::Checkbox("Navigazione mouse", &navigationMode_);
             ImGui::SeparatorText("Luce");
             // Controlli per posizione nello spazio world e visibilità/raggio del marcatore luminoso.

@@ -98,6 +98,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
                              ViewportManager& viewportManager, float dt) {
     // Alias locale allo stato interno del controller.
     InputState& input = state_;
+    // === ESC: esce da Free Look / annulla drag G / disattiva G / chiude l'app ===
     // Legge lo stato corrente del tasto ESC.
     const bool escapePressed = glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS;
     // Edge trigger su ESC: agisce una sola volta al momento della pressione.
@@ -128,6 +129,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     // Mentre ESC è premuto interrompe l'elaborazione di altri input in questo frame.
     if (escapePressed) return;
 
+    // === F6: attiva/disattiva modalità Prima Persona (Free Look: mouse guarda + WASDQE muove) ===
     // Legge il tasto F6 per attivare/disattivare la modalità Free Look.
     const bool f6 = glfwGetKey(window, GLFW_KEY_F6) == GLFW_PRESS;
     if (f6 && !input.previousF6 && !ImGui::GetIO().WantCaptureKeyboard) {
@@ -160,7 +162,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         // Aggiorna l'ultima posizione nota del cursore e marca il mouse come pronto.
         input.freeLookLastX = x;
         input.freeLookLastY = y;
-        input.freeLookMouseReady = true;
+        input.freeLookMouseReady = true; // F6 - movimento con mouse
         // Calcola il passo di spostamento lineare proporzionale al delta-time.
         const float step = 9.0f * dt;
         float forward = 0.0f, right = 0.0f, vertical = 0.0f;
@@ -198,24 +200,27 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
 
     //quando ImGui non richiede di gestire gli input da tastiera
     if (!keyboardOnGui) {
-        // TAB: commuta la modalità navigazione mouse (edge-triggered).
+        // === TAB: attiva/disattiva la navigazione mouse (Orbit con trascinamento sinistro) ===
         bool tab = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
         if (tab && !input.previousTab) gui.toggleNavigationMode();
         input.previousTab = tab;
-        // F5: alterna vista singola e quattro viewport; un solo cambio per pressione.
+
+        // === F5: attiva/disattiva la griglia a 4 viewport (Frontale, Dall'alto, Laterale, Prospettica) ===
         const bool f5 = glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS;
         if (f5 && !input.previousF5) viewportManager.toggleFourViews(scene);
         input.previousF5 = f5;
-        // G: attiva/disattiva la modalità spostamento interattivo (solo se non si sta già trascinando).
+
+        // === G: attiva/disattiva modalità spostamento oggetti col mouse (trascina dall'anchor) ===
         const bool g = glfwGetKey(window, GLFW_KEY_G) == GLFW_PRESS;
         if (g && !input.previousG && !input.moving) input.moveMode = !input.moveMode;
         input.previousG = g;
-        // SPACE: attiva/disattiva il rendering in wireframe.
+
+        // === SPACE: attiva/disattiva modalità Wireframe (mesh a fil di ferro) ===
         bool space = glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS;
         if (space && !input.previousSpace) gui.toggleWireframe();
         input.previousSpace = space;
 
-        // Tasti 1, 2, 3: selezionano rispettivamente l'asse X, Y o Z per le trasformazioni TRS.
+        // === 1 / 2 / 3: sceglie l'asse attivo (X / Y / Z) per le trasformazioni T/R/H ===
         if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS) gui.setAxis("X");
         if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS) gui.setAxis("Y");
         if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS) gui.setAxis("Z");
@@ -275,6 +280,7 @@ if (target && !input.moving) {
     else if (gui.axis()=="Z") axis.z=1;
     else axis.y=1;
     bool changed=false;
+    // TRS -> update della posizione
     // Tasto T: traslazione continua lungo l'asse selezionato.
     if (glfwGetKey(window,GLFW_KEY_T)==GLFW_PRESS) {
         target->position += axis*(3.0f*dt);
@@ -286,7 +292,7 @@ if (target && !input.moving) {
         gui.setOperation("Rotazione"); changed=true;
     }
     // Tasto H: scalatura uniforme proporzionale al delta-time.
-    if (glfwGetKey(window,GLFW_KEY_H)==GLFW_PRESS) {
+    if (glfwGetKey(window,GLFW_KEY_H)==GLFW_PRESS) { // scalatura (S)
         target->scale *= 1.0f+dt*0.5f;
         gui.setOperation("Scalatura"); changed=true;
     }
@@ -305,6 +311,7 @@ if (del && !input.previousDelete) {
         input.previousDelete = del;
     }
 
+    // === MOUSE: Click breve (<4 px) = Ray Picking | Drag (>=4 px) = Sposta oggetto (G) o Orbit/Pan camera ===
     // Mouse: click breve seleziona, trascinamento con G sposta l'oggetto.
     // Legge posizione corrente del cursore e stato del tasto sinistro del mouse.
     double x = 0.0, y = 0.0;
@@ -376,6 +383,7 @@ if (del && !input.previousDelete) {
             // Interseca il raggio con il piano passante per l'anchor iniziale.
             if (rayPlanePoint(mouseRay.ray, input.anchorAtPress,
                               input.planeNormal, hit)) {
+                // TRS -> spostamento con G
                 // Calcola lo spostamento in World Space rispetto al punto di presa iniziale.
                 const glm::vec3 deltaWorld = hit - input.grabPoint;
                 // Converte la traslazione nel sistema di riferimento del padre.
@@ -428,6 +436,7 @@ if (del && !input.previousDelete) {
         const float dy = float(y - input.lastY);
         if (!viewportManager.fourViews()) {
             // Vista singola: orbita la camera principale attorno al target.
+            // TRS mouse
             camera.orbit(dx * 0.007f, -dy * 0.007f);
         } else if (viewportManager.regionAtCursor(window, x, y) ==
                    input.navigationRegionKind) {

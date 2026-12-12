@@ -72,6 +72,46 @@ void setMaterial(    Scene& scene, std::size_t index, const glm::vec3& diffuse, 
     obj.material.shadingMode = 2;
 }
 
+// Builder procedurale del cagnolino stile Jeff Koons (pronto per l'allestimento del museo).
+static std::size_t creaBalloonDog(Scene& scene, std::size_t sphereGeometry) {
+    // Crea un unico Object contenitore per tutte le parti del cagnolino.
+    const std::size_t dogId = scene.addObject("BalloonDog");
+
+    // Lambda helper che aggiunge una parte ellissoidale (sfera scalata) con materiale lucido.
+    auto addBalloonPart = [&](const char* name,
+                              glm::vec3 pos, glm::vec3 rot, glm::vec3 scale) {
+        const std::size_t partId = scene.addPart(dogId, sphereGeometry, name);
+        auto& p = scene.object(dogId).instances[partId];
+        p.setTRS(pos, rot, scale);
+        p.useUniformColor = true;
+        p.color = glm::vec3(0.92f, 0.12f, 0.55f);
+        p.material.lighting = true;
+        p.material.shadingMode = 2;
+        p.material.specularColor = glm::vec3(1.0f);
+        p.material.shininess = 128.0f;
+    };
+
+    // Corpo e collo.
+    addBalloonPart("Corpo",       { 0.00f, 0.78f,  0.00f}, {  0, 0,   0}, {0.62f, 0.21f, 0.21f});
+    addBalloonPart("Collo",       { 0.52f, 1.18f,  0.00f}, {  0, 0,  -8}, {0.19f, 0.42f, 0.19f});
+    // Muso e naso.
+    addBalloonPart("Muso",        { 0.76f, 1.50f,  0.00f}, {  0, 0, -10}, {0.36f, 0.20f, 0.20f});
+    addBalloonPart("Naso",        { 1.12f, 1.46f,  0.00f}, {  0, 0,   0}, {0.06f, 0.06f, 0.06f});
+    // Orecchie.
+    addBalloonPart("OrecchioDx",  { 0.48f, 1.86f,  0.14f}, { 12, 0,  10}, {0.15f, 0.38f, 0.15f});
+    addBalloonPart("OrecchioSx",  { 0.48f, 1.86f, -0.14f}, {-12, 0,  10}, {0.15f, 0.38f, 0.15f});
+    // Quattro zampe.
+    addBalloonPart("ZampaAntDx",  { 0.46f, 0.40f,  0.15f}, { 10, 0, -10}, {0.17f, 0.42f, 0.17f});
+    addBalloonPart("ZampaAntSx",  { 0.46f, 0.40f, -0.15f}, {-10, 0, -10}, {0.17f, 0.42f, 0.17f});
+    addBalloonPart("ZampaPostDx", {-0.46f, 0.40f,  0.15f}, { 10, 0,  10}, {0.17f, 0.42f, 0.17f});
+    addBalloonPart("ZampaPostSx", {-0.46f, 0.40f, -0.15f}, {-10, 0,  10}, {0.17f, 0.42f, 0.17f});
+    // Coda e puntina.
+    addBalloonPart("Coda",        {-0.60f, 1.12f,  0.00f}, {  0, 0,  18}, {0.12f, 0.34f, 0.12f});
+    addBalloonPart("Codino",      {-0.72f, 1.46f,  0.00f}, {  0, 0,   0}, {0.05f, 0.05f, 0.05f});
+
+    return dogId;
+}
+
 // ============================================================================
 // Funzione Principale (Entry Point)
 // ============================================================================
@@ -134,70 +174,20 @@ int main() {
             cylinderGeometry,coneGeometry
         };
 
-        // Scena inizialmente vuota: gli oggetti, i modelli OBJ, le texture e gli shader
-        // vengono selezionati e istanziati interamente tramite l'interfaccia Dear ImGui.
-
-        // [TEMPORANEO] Showcase di tutti gli oggetti creabili (uno per tipo) - da rimuovere dopo l'anteprima.
+        // Un solo oggetto espositivo iniziale (Fossile Raptor) adatto al Museo;
+        // il resto della scena può essere esplorato o aggiunto tramite Dear ImGui.
         {
-            const float spacing = 5.0f;
-            int idx = 0;
-            auto nextGridPos = [&](float yOffset) -> glm::vec3 {
-                const int col = idx % 5;
-                const int row = idx / 5;
-                ++idx;
-                return glm::vec3((col - 2.0f) * spacing, yOffset, (row - 2.0f) * spacing);
-            };
-
-            // 1. Le 7 primitive geometriche di base.
-            const char* primNames[] = {"Cubo", "Piano", "Piramide", "Sfera", "Toro", "Cilindro", "Cono"};
-            for (int p = 0; p < 7; ++p) {
-                const std::size_t instId = scene.addInstance(geometryIds[p], primNames[p]);
-                const std::size_t objId = scene.ownerOf(instId);
-                scene.object(objId).setTRS(nextGridPos(1.0f), glm::vec3(0.0f), glm::vec3(1.0f));
-                scene.centerObjectPivot(objId);
-                setMaterial(scene, instId, glm::vec3(0.75f, 0.80f, 0.90f), 32.0f);
-            }
-
-            // 2. I 3 oggetti procedurali di GeneraAmbiente.
-            const std::size_t alberoId = GeneraAmbiente::creaAlbero(scene, cylinderGeometry, sphereGeometry);
-            scene.object(alberoId).setTRS(nextGridPos(0.0f), glm::vec3(0.0f), glm::vec3(0.8f));
-
-            const std::size_t palazzoId = GeneraAmbiente::creaPalazzo(scene, cubeGeometry);
-            scene.object(palazzoId).setTRS(nextGridPos(0.0f), glm::vec3(0.0f), glm::vec3(0.7f));
-
-            const std::size_t stradaId = GeneraAmbiente::creaStrada(scene, cubeGeometry, 3.5f, 3.5f);
-            scene.object(stradaId).setTRS(nextGridPos(0.2f), glm::vec3(0.0f), glm::vec3(1.0f));
-
-            // 3. Tutti i 13 modelli OBJ disponibili in models/.
-            const char* modelFiles[] = {
-                "models/Anime_charcter.obj",
-                "models/Cartoon_House.obj",
-                "models/Cartoon_boy.obj",
-                "models/CharizardMegaY.obj",
-                "models/Dog.obj",
-                "models/Low_poly_car.obj",
-                "models/Shine_Sprite.obj",
-                "models/cat.obj",
-                "models/guitar.obj",
-                "models/lotus_esprit_s1.obj",
-                "models/nissan.obj",
-                "models/raptor_01.obj",
-                "models/seahorse_n_average.obj"
-            };
-            for (const char* path : modelFiles) {
-                const std::size_t before = scene.objectCount();
-                ObjLoader::loadInto(scene, textures, path, true);
-                if (scene.objectCount() > before) {
-                    scene.object(before).setTRS(nextGridPos(1.0f), glm::vec3(0.0f), glm::vec3(2.2f));
-                }
+            const std::size_t before = scene.objectCount();
+            ObjLoader::loadInto(scene, textures, "models/raptor_01.obj", true);
+            if (scene.objectCount() > before) {
+                scene.object(before).setTRS(glm::vec3(0.0f, 0.8f, 0.0f), glm::vec3(0.0f, -25.0f, 0.0f), glm::vec3(2.2f));
             }
         }
-        // [FINE TEMPORANEO]
 
         // 3. CAMERA E ILLUMINAZIONE.
         // Imposta posizione iniziale della camera, punto osservato (target) e campo visivo verticale (FOV).
-        camera.position = glm::vec3(0.0f, 16.0f, 26.0f);
-        camera.target = glm::vec3(0.0f, 1.0f, 0.0f);
+        camera.position = glm::vec3(0.0f, 2.2f, 5.2f);
+        camera.target = glm::vec3(0.0f, 0.8f, 0.0f);
         camera.fovDegrees = 55.0f;
         
         // Posiziona la sorgente luminosa puntiforme principale nello spazio world.
