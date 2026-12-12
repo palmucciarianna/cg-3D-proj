@@ -1,0 +1,90 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\geometry{margin=2.3cm}
+
+\title{\textbf{Relazione Tecnica -- Progetto 02 di Computer Graphics}\\
+\large Esplorazione Interattiva di un Museo 3D}
+\author{Arianna Palmucci}
+\date{Dicembre 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduzione e Obiettivo}
+Il progetto realizza un'applicazione grafica interattiva in \textbf{C++ / OpenGL 3.3 Core} che consente all'utente di esplorare un museo tridimensionale in prima persona (e in modalità multi-vista), impedendo l'attraversamento di pareti e opere tramite un sistema di collisioni e permettendo di osservare dal vivo diverse tecniche di modellazione, illuminazione, shading, texturing e cubemapping.
+
+\section{Architettura della Scena (\texttt{Scene}, \texttt{Geometry}, \texttt{ShapeGenerator}, \texttt{ObjLoader})}
+L'architettura separa nettamente i dati geometrici su GPU dalle istanze nella scena:
+\begin{itemize}
+    \item \textbf{\texttt{Geometry}} (\texttt{Geometry.h/.cpp}): incapsula un \texttt{VAO}, quattro \texttt{VBO} separati (posizioni, colori, normali, coordinate UV) e un \texttt{EBO} per il disegno indicizzato (\texttt{glDrawElements}). Calcola inoltre i bounding box locali (\texttt{boundsMin\_}, \texttt{boundsMax\_}) e il punto di ancoraggio locale.
+    \item \textbf{\texttt{ShapeGenerator}} (\texttt{ShapeGenerator.h/.cpp}): factory statica che genera proceduralmente su CPU le primitive di base (\texttt{cube}, \texttt{plane}, \texttt{pyramid}, \texttt{sphere}, \texttt{torus}, \texttt{cylinder}, \texttt{cone}) complete di normali analitiche e coordinate UV.
+    \item \textbf{\texttt{ObjLoader}} (\texttt{ObjLoader.h/.cpp}): importa modelli 3D esterni in formato \texttt{.obj} tramite Assimp, caricando i materiali \texttt{.mtl} e le relative texture diffuse, e calcolando una matrice di normalizzazione opzionale (\texttt{normalizationMatrix}).
+    \item \textbf{\texttt{Scene}} (\texttt{Scene.h/.cpp}): gestisce il grafo di scena a due livelli \texttt{Object} $\rightarrow$ \texttt{Instance}. Più istanze condividono la stessa \texttt{Geometry} senza duplicazioni in memoria video. Gli oggetti composti (es. cornici, sculture procedurali, arredi) raccolgono più \texttt{Instance} sotto un unico \texttt{Object} padre.
+\end{itemize}
+
+\section{Gestione delle Trasformazioni (\texttt{Transform})}
+Ogni \texttt{Object} e ogni \texttt{Instance} deriva da \texttt{Transform} (\texttt{Scene.h}), che mantiene i parametri persistenti \texttt{position}, \texttt{rotation} (angoli di Eulero XYZ in gradi), \texttt{scale} e \texttt{pivot}. La matrice di modellazione viene ricomposta come:
+\[
+M = T(\text{position}) \cdot T(\text{pivot}) \cdot R_z \cdot R_y \cdot R_x \cdot S \cdot T(-\text{pivot}).
+\]
+La trasformazione globale in spazio mondo di una singola parte è calcolata gerarchicamente da \texttt{Scene::worldMatrix()} come:
+\[
+M_{\text{world}} = M_{\text{object}} \cdot M_{\text{normalization}} \cdot M_{\text{source}} \cdot M_{\text{part}}.
+\]
+
+\section{Modello della Telecamera e Navigazione (\texttt{Camera}, \texttt{InputController}, \texttt{ViewportManager})}
+\begin{itemize}
+    \item \textbf{\texttt{Camera}} (\texttt{Camera.h/.cpp}): calcola la \textit{View Matrix} tramite \texttt{glm::lookAt(position, target, up)} e la \textit{Projection Matrix} prospettica tramite \texttt{glm::perspective}. Supporta orbita sferica (\texttt{orbit}), zoom radiale (\texttt{zoom}), traslazione locale (\texttt{moveLocal}) e navigazione \textit{Free Look} stile FPS sul piano orizzontale XZ (\texttt{rotateFreeLook}, \texttt{moveFreeLook}).
+    \item \textbf{\texttt{InputController}} (\texttt{InputController.h/.cpp}): gestisce gli input da tastiera e mouse indipendenti dal framerate tramite \texttt{dt} (\textit{delta time}), il picking degli oggetti (\texttt{Picker}) e le trasformazioni interattive (\texttt{T/R/H} e \texttt{G} + mouse).
+    \item \textbf{\texttt{ViewportManager}} (\texttt{ViewportManager.h/.cpp}): gestisce il ridimensionamento della finestra e la modalità a 4 viste (\texttt{F5}: 3 viste ortografiche fisse + 1 vista prospettica interattiva).
+    \item \textbf{Reset visita}: il pulsante \textit{Reset visita} in \texttt{GuiLayer} ripristina \texttt{position}, \texttt{target} e \texttt{fovDegrees} iniziali memorizzati in \texttt{main.cpp}.
+\end{itemize}
+
+\section{Sistema di Collisioni Telecamera--Ambiente (\texttt{Scene::collidableAABBs}, \texttt{Scene::resolveSphereCollision})}
+Tutti gli elementi fisici del museo (\texttt{PavimentoMuseo}, muri perimetrali, cornice della porta, divisori temporanei, panchina, piedistalli, sculture procedurali e modelli \texttt{.obj}) hanno \texttt{Object::collidable = true}; restano esclusi solo i quadri piatti, i rilievi alti a parete e il soffitto alto.
+
+Il sistema opera in tre passaggi integrati nel ciclo di aggiornamento:
+\begin{enumerate}
+    \item \textbf{AABB dinamici degli ostacoli (\texttt{Scene::collidableAABBs}):} per ogni \texttt{Object} visibile e collidibile, trasforma gli 8 vertici del bounding box locale (\texttt{boundsMin()}--\texttt{boundsMax()}) in \textit{World Space} tramite \texttt{worldMatrix()} e costruisce un \textit{Axis-Aligned Bounding Box} (\texttt{AABB}) per ogni parte (aggiornato automaticamente anche dopo spostamenti o scalature interattive \texttt{G/T/R/H}).
+    \item \textbf{Sfera attorno alla camera e scorrimento (\texttt{Scene::resolveSphereCollision}):} la telecamera è modellata come sfera di ingombro di raggio $r = 0.45$. Per ogni \texttt{AABB} si calcola il punto più vicino $q = \text{clamp}(p', b_{\min}, b_{\max})$: se $\|p' - q\|^2 < r^2$, il centro viene respinto lungo la normale minima fino alla distanza $r$. Il ciclo esegue \textbf{2 iterazioni} per gestire stabilmente anche gli spigoli tra due pareti adiacenti e consentire lo scorrimento fluido lungo le superfici.
+    \item \textbf{Integrazione nel movimento (\texttt{InputController::update}):} sia in modalità \textit{Free Look} (\texttt{F6}) sia in vista singola (\texttt{WASD+QE} e rotazione orbitale), viene prima calcolata la posizione candidata $p' = p + \Delta p$, poi risolta la collisione con il pavimento e gli ostacoli (con vincolo aggiuntivo $y \ge 0.55$), e infine applicato il solo spostamento valido lasciando sempre libera la rotazione dello sguardo.
+\end{enumerate}
+
+\section{Illuminazione, Materiali e Modelli di Shading (\texttt{Renderer}, \texttt{Material}, \texttt{objects.vert/.frag})}
+\begin{itemize}
+    \item \textbf{Due sorgenti luminose indipendenti}: \texttt{Renderer} invia agli shader \texttt{uLightPosition} e \texttt{uLightPosition2}, entrambe modificabili in tempo reale da \texttt{GuiLayer} (con tre controlli distinti $X, Y, Z$ per la seconda luce) e visualizzate da marcatori sferici opzionali.
+    \item \textbf{Modello di illuminazione e materiali (\texttt{Material.h})}: ogni parte possiede \texttt{diffuseColor}, \texttt{specularColor} e \texttt{shininess}. Gli shader combinano un termine ambientale unico con i contributi diffusi (legge di Lambert, $\max(N \cdot L, 0)$) e speculari di entrambe le luci tramite la funzione condivisa \texttt{evalLight()}.
+    \item \textbf{Phong vs Blinn--Phong (\texttt{uSpecularModel})}: selezionabile separatamente nella GUI; Phong usa l'angolo tra riflessione ideale $R = \text{reflect}(-L, N)$ e vista $V$, mentre Blinn--Phong usa il vettore halfway $H = \text{normalize}(L + V)$.
+    \item \textbf{Flat, Gouraud e Phong Shading (\texttt{uShadingMode})}:
+    \begin{itemize}
+        \item \textit{Flat} (\texttt{0}): illuminazione per frammento con normale geometrica di faccia ricavata tramite derivate sullo schermo $\text{normalize}(\text{cross}(\text{dFdx}(P), \text{dFdy}(P)))$.
+        \item \textit{Gouraud} (\texttt{1}): illuminazione calcolata ai vertici nel vertex shader e interpolata dalla GPU durante la rasterizzazione.
+        \item \textit{Phong} (\texttt{2}): normali dei vertici interpolate e rinormalizzate nel fragment shader per il calcolo per-pixel.
+    \end{itemize}
+    \item \textbf{Normal Matrix}: per trasformare correttamente le normali anche in presenza di scalature non uniformi, il vertex shader calcola $\text{normalMatrix} = (\text{mat3}(uModel)^{-1})^T$.
+\end{itemize}
+
+\section{Texture 2D e Cubemapping (\texttt{Texture2D}, \texttt{TextureLibrary}, \texttt{Skybox})}
+\begin{itemize}
+    \item \textbf{Texture 2D}: caricate con \texttt{stb\_image} tramite \texttt{Texture2D} e memorizzate in cache da \texttt{TextureLibrary}. Nel fragment shader vengono campionate tramite \texttt{sampler2D} usando le coordinate UV moltiplicate per \texttt{uUvTiling} (per ottenere ripetizione/tiling su pavimenti e pareti) e modulate con il colore del materiale e i contributi luminosi. Una texture 1x1 bianca di fallback garantisce la validità del sampler quando un materiale non usa texture.
+    \item \textbf{Skybox (Cubemap)}: gestita da \texttt{Skybox} (\texttt{skybox.vert/.frag}) con 6 immagini caricate in un \texttt{GL\_TEXTURE\_CUBE\_MAP} campionato da \texttt{samplerCube}. La \textit{View Matrix} viene privata della componente di traslazione (\texttt{mat4(mat3(view))}) affinché lo sfondo appaia distante e immobile durante il movimento, mentre il test di profondità con \texttt{GL\_LEQUAL} evita che copra le geometrie della scena.
+\end{itemize}
+
+\section{Interfaccia Utente e Robustezza (\texttt{GuiLayer})}
+L'interfaccia Dear ImGui (\texttt{GuiLayer}) raccoglie in pannelli compatti i comandi di navigazione, i selettori di \textit{Shading} e \textit{Modello Speculare}, i controlli delle due luci, l'editor di materiali/texture, l'elenco automatico di modelli `.obj` e texture, il toggle delle collisioni e il pulsante di \textit{Reset visita}. Eventuali errori di caricamento risorse sono intercettati senza terminazioni anomale.
+
+\section{Immagini Rappresentative}
+% TODO (Step 2/3): inserire qui gli screenshot della scena finale del Museo
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{screenshot_museo.png}
+%     \caption{Vista interna del museo con lucernario, quadri e sculture.}
+% \end{figure}
+
+\end{document}

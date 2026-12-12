@@ -1,88 +1,76 @@
-# Interactive 3D World – Base Editor 3D
-**Progetto di Computer Graphics (A.A. 2025/2026) – Interactive 3D Scene**  
-*C++17 / OpenGL 3.3 Core Profile / GLSL / GLFW / GLAD / GLM / Assimp / Dear ImGui / stb_image*
+# Museo 3D Interattivo — Progetto 02 di Computer Graphics
+
+Applicazione grafica interattiva in **C++17 / OpenGL 3.3 Core** per l'esplorazione in prima persona (e multi-vista) di un museo tridimensionale suddiviso in **3 sale tematiche** (*Storia Naturale*, *Ritratti & Arte Orientale*, *Arte Moderna & Sculture Procedurali*), completo di collisioni sfera–AABB, doppia sorgente luminosa, modelli di shading multipli, texture 2D con tiling e Skybox cubemap.
 
 ---
 
-## 1. Descrizione del Progetto
-
-Applicazione grafica 3D interattiva costruita come base modulare a partire dai laboratori **Lab 01 Dicembre** e **Lab 03 Dicembre**.  
-All'avvio la scena è intenzionalmente vuota: tutta la creazione e configurazione avviene tramite **Dear ImGui**, senza dover digitare manualmente i percorsi dei file:
-
-- **Creazione Primitive 3D:** Cubo, Piano, Piramide, Sfera, Toro, Cilindro e Cono.
-- **Importazione Modelli OBJ da Elenco:** scansione automatica della cartella `models/` (auto, personaggi, edifici, oggetti vari) con selezione diretta da menu a tendina e opzione di normalizzazione.
-- **Materiali, Texture e Shading da Elenco:**
-  - Selezione delle texture disponibili in `textures/` da menu a tendina con **anteprima live** in ImGui (`topolino.jpg`, `steve.jpg`, `bandiera_italiana.jpg`, `muromattoni.jpg`, `grey-cement.jpg`, `texture_mare.jpg`, ecc.).
-  - Scelta della modalità di **Shading** per ogni istanza/parte (**Flat**, **Gouraud**, **Phong**), illuminazione attiva/disattiva, colore diffuso/speculare, shininess, tiling UV e ripristino materiale MTL/originale.
-- **Gestione Scena & Viewport:**
-  - **Ray Picking** (selezione oggetti e parti con click sinistro + evidenziazione hover).
-  - **4 Viewport** attivabili con `F5` (Prospettica, Frontale, Laterale, Dall'alto).
-  - **Skybox Cubemap** attivabile da UI.
-  - **Generazione Ambienti Procedurali** (`GeneraAmbiente`: alberi, strade, palazzi) richiamabile su richiesta.
+## 1. Requisiti Software e Librerie Esterne
+- **Compilatore C++17** (Clang / GCC / MSVC) e **CMake >= 3.16**
+- **OpenGL 3.3 Core**
+- **Dipendenze incluse in `dependencies_GL_GLFW/`:** GLAD, GLFW, GLM, Dear ImGui, `stb_image`
+- **Libreria esterna:** Assimp (caricamento modelli `.obj` e materiali `.mtl`)
 
 ---
 
-## 2. Comandi Principali
+## 2. Compilazione ed Esecuzione
 
-| Tasto / Input | Azione |
-| :--- | :--- |
-| **Click Sinistro** | Selezione (Ray Picking) dell'oggetto nella viewport |
-| **TAB** | Attiva/disattiva modalità navigazione camera |
-| **W / A / S / D** (o Frecce) | Movimento camera (in modalità navigazione) |
-| **F5** | Attiva/disattiva vista multipla a **4 Viewport** |
-| **G + Mouse** | Spostamento interattivo dell'oggetto selezionato |
-| **1 / 2 / 3** | Selezione asse attivo (`X`, `Y`, `Z`) |
-| **T / R / H** | Selezione operazione (`Traslazione`, `Rotazione`, `Scala`) |
-| **ESC** | Annulla operazione corrente |
-
----
-
-## 3. Compilazione e Avvio (CMake)
-
-### macOS (Apple Silicon & Intel)
-Prerequisiti: `cmake`, `glfw`, `glm`, `assimp` (installabili via Homebrew: `brew install cmake glfw glm assimp`).
+### macOS / Linux (CMake)
 ```bash
-cd proj-3D
-cmake -B build
-cmake --build build
+cmake -S . -B build
+cmake --build build -j4
 ./build/Interactive3DWorld
 ```
+Oppure doppio click su **`Avvia_Museo3D.command`** (su macOS).
 
-### Windows (Visual Studio 2022)
-Prerequisiti: `glfw3`, `glm`, `assimp` (es. via `vcpkg`).
-```cmd
-cd proj-3D
-cmake -B build -G "Visual Studio 17 2022" -A x64
+### Windows (CMake / Visual Studio)
+```bat
+cmake -S . -B build
 cmake --build build --config Release
-.\build\Release\Interactive3DWorld.exe
+build\Release\Interactive3DWorld.exe
 ```
+Oppure doppio click su **`Avvia_Museo3D.bat`**.
 
-### Linux (Ubuntu / Debian)
-Prerequisiti: `libglfw3-dev`, `libglm-dev`, `libassimp-dev`.
-```bash
-cd proj-3D
-cmake -B build
-cmake --build build
-./build/Interactive3DWorld
-```
-
-> **Nota:** `CMakeLists.txt` copia automaticamente `shaders/`, `textures/` e `models/` accanto all'eseguibile in `build/` ad ogni compilazione e genera `build/compile_commands.json` per evitare falsi errori di IntelliSense in VS Code (configurato in `.vscode/c_cpp_properties.json`).
+*(I percorsi delle risorse `shaders/`, `models/`, `textures/` sono risolti in modo relativo alla directory di lavoro dell'eseguibile, senza dipendere da percorsi assoluti).*
 
 ---
 
-## 4. Struttura del Progetto
+## 3. Comandi della Telecamera e Interazione
 
-```text
-proj-3D/
-├── CMakeLists.txt
-├── README.md
-├── .vscode/
-│   ├── c_cpp_properties.json
-│   └── settings.json
-├── dependencies_GL_GLFW/   # GLAD, Dear ImGui, stb_image
-├── include/                # Header delle classi C++ (con guida e commenti)
-├── src/                    # Implementazione sorgenti C++
-├── shaders/                # Vertex/Fragment shader GLSL (objects, skybox)
-├── models/                 # Modelli .obj / .mtl pronti da importare
-└── textures/               # Texture .jpg / .png e skybox/
-```
+| Comando | Funzione |
+| :--- | :--- |
+| **`F6`** | Attiva/disattiva la visita in prima persona **Free Look** (sguardo col mouse + movimento sul pavimento) |
+| **`W A S D`** | Avanti, sinistra, indietro, destra (con controllo collisioni sfera–AABB) |
+| **`Q / E`** | Salita / discesa verticale (rispettando il pavimento) |
+| **`Frecce`** | Orbita della telecamera |
+| **`TAB`** | Attiva/disattiva la navigazione orbitale con trascinamento sinistro del mouse |
+| **`F5`** | Attiva/disattiva la griglia a **4 viewport** (*Frontale*, *Dall'alto*, *Laterale*, *Prospettica*) |
+| **`SPACE`** | Attiva/disattiva la modalità Wireframe globale |
+| **`1 / 2 / 3`** | Seleziona l'asse attivo (`X`, `Y`, `Z`) |
+| **`T / R / H`** | Trasla / Ruota / Scala uniformemente l'oggetto selezionato |
+| **`G` + Mouse** | Sposta l'oggetto selezionato trascinandolo dal suo anchor |
+| **`DELETE`** | Rimuove l'oggetto selezionato |
+| **`ESC`** | Annulla lo spostamento o chiude Free Look |
+
+---
+
+## 4. Controlli di Rendering e GUI (`Dear ImGui`)
+- **Tab `Scena`:**
+  - **Collisioni camera:** abilita/disabilita il controllo sfera–AABB (attivo di default).
+  - **Reset visita:** riporta la telecamera alla posizione e orientamento iniziali all'ingresso.
+  - **Ripristina scena:** ripristina istantaneamente tutti gli oggetti, la telecamera e le luci allo stato iniziale di lancio.
+  - **Svuota scena:** rimuove gli oggetti dalla scena.
+  - **Luci:** controlli indipendenti per **Luce 1 (`X, Y, Z`)** e **Luce 2 (`Luce 2 X`, `Luce 2 Y`, `Luce 2 Z`)**, più visibilità e raggio dei marcatori.
+  - **Skybox:** attiva/disattiva la cubemap di sfondo visibile dal lucernario centrale.
+- **Tab `Oggetti`:** creazione delle 7 primitive, elementi procedurali e importazione `.obj` da `models/`.
+- **Tab `Materiali`:**
+  - **Shading / Shader:** `Flat`, `Gouraud`, `Phong`.
+  - **Modello Speculare:** `Phong`, `Blinn-Phong`.
+  - Colori diffuso/speculare, `Shininess`, caricamento/rimozione texture 2D e ripristino materiale `.mtl`.
+
+---
+
+## 5. Provenienza e Licenze delle Risorse
+- **Asset di base del corso (`models/base/`, `textures/`):** modelli e texture forniti dal laboratorio del corso (più quadri originali generati localmente `textures/quadro_notte_oro.jpg`, `textures/quadro_mondrian.png`, `textures/quadro_rothko.png`).
+- **Smithsonian 3D Voyager (`models/smithsonian/`):** [3d.si.edu](https://3d.si.edu/) — licenza **CC0 Public Domain** (Helen Adams Keller, Abraham Lincoln Life Mask, Cosmic Buddha, Elephant Zun, Vessel `f1980_194`, Triceratops horridus, Potamon niloticum, Madrepora turgida).
+- **Poly Pizza (`models/polypizza/`):** [poly.pizza](https://poly.pizza/) — licenza **CC0** (Low Building by Kenney, Cardboard Boxes, Wall Art).
+- **Sketchfab (`models/sketchfab/`):** [sketchfab.com](https://sketchfab.com/) — modelli scaricati per uso didattico con licenze **CC0 / CC-BY** dei rispettivi autori (Auzon Chapiteau, Hug Sculpture, Figure 8 Sculpture, Abstract Sculpture, Mandelbox Core 1.3, SpiralCube, Side Chair, Chair, Meeting Table).

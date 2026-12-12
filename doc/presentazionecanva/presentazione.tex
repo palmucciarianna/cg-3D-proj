@@ -1,0 +1,288 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{booktabs}
+
+% Palette ispirata a "Collab Studio - Art History" (Nero / Crema / Oro)
+\definecolor{CollabBlack}{HTML}{0B0B0B}
+\definecolor{CollabCream}{HTML}{EDE4D3}
+\definecolor{CollabGold}{HTML}{C89B62}
+\definecolor{CollabText}{HTML}{F7F4EC}
+\definecolor{CollabMuted}{HTML}{BFB8AA}
+\definecolor{CollabCard}{HTML}{171717}
+
+\setbeamercolor{background canvas}{bg=CollabBlack}
+\setbeamercolor{normal text}{fg=CollabText}
+\setbeamercolor{frametitle}{fg=CollabText}
+\setbeamercolor{title}{fg=CollabText}
+\setbeamercolor{subtitle}{fg=CollabGold}
+\setbeamercolor{structure}{fg=CollabGold}
+\setbeamercolor{itemize item}{fg=CollabGold}
+\setbeamercolor{itemize subitem}{fg=CollabCream}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+% Header e barra inferiore stile Collab Studio
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,font=\footnotesize\sffamily,text=CollabCream] at ([xshift=0.9cm,yshift=-0.55cm]current page.north west) {Collab Studio \,|\, Computer Graphics};
+    \node[anchor=east,font=\footnotesize\sffamily,text=CollabMuted] at ([xshift=-0.9cm,yshift=-0.55cm]current page.north east) {MUSEO 3D \quad\quad PAGE \insertframenumber};
+    \draw[CollabCream, line width=0.5pt] ([xshift=0.9cm,yshift=-0.85cm]current page.north west) -- ([xshift=-0.9cm,yshift=-0.85cm]current page.north east);
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[CollabCream] (current page.south west) -- ([yshift=0.42cm]current page.south west) .. controls ([xshift=4cm,yshift=0.55cm]current page.south west) and ([xshift=10cm,yshift=0.28cm]current page.south west) .. ([yshift=0.45cm]current page.south east) -- (current page.south east) -- cycle;
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.95cm}
+  {\fontsize{22}{26}\selectfont\rmfamily\textbf{\insertframetitle}}\par
+  \vspace{0.15cm}
+}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% SLIDE 1: TITOLO
+% ------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,font=\small\sffamily,text=CollabCream] at ([xshift=1.0cm,yshift=-0.7cm]current page.north west) {Arianna Palmucci};
+    \node[anchor=east,font=\small\sffamily,text=CollabMuted] at ([xshift=-1.0cm,yshift=-0.7cm]current page.north east) {PROGETTO 02 \quad|\quad OPENGL 3.3 CORE};
+    \draw[CollabCream, line width=0.6pt] ([xshift=1.0cm,yshift=-1.05cm]current page.north west) -- ([xshift=-1.0cm,yshift=-1.05cm]current page.north east);
+    \fill[CollabCream] (current page.south west) -- ([yshift=0.5cm]current page.south west) .. controls ([xshift=5cm,yshift=0.7cm]current page.south west) and ([xshift=11cm,yshift=0.3cm]current page.south west) .. ([yshift=0.55cm]current page.south east) -- (current page.south east) -- cycle;
+    % Stella oro decorativa
+    \node[text=CollabGold,font=\Huge] at ([xshift=-2.2cm,yshift=-2.4cm]current page.north east) {$\star$};
+  \end{tikzpicture}
+
+  \vspace*{1.6cm}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      {\fontsize{38}{42}\selectfont\rmfamily\textbf{Museo 3D Interattivo}}\\[0.35cm]
+      {\large\color{CollabGold}\textbf{Esplorazione di un Ambiente Tridimensionale}}\\[0.5cm]
+      {\small\color{CollabMuted} Applicazione C++ / OpenGL 3.3 Core con grafo di scena gerarchico, collisioni sfera--AABB, doppia sorgente luminosa, modelli di shading multipli, texture 2D e skybox.}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{tikzpicture}
+        \draw[CollabGold, line width=1.2pt, rounded corners=4pt] (0,0) rectangle (4.6,4.2);
+        \node[text=CollabCream, align=center, font=\small] at (2.3,2.1) {\textbf{Spazio Screenshot}\\[0.2cm]\color{CollabMuted}Vista principale\\del Museo 3D};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 2: INDICE
+% ------------------------------------------------------------
+\begin{frame}{Indice dei Contenuti}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{CollabGold} 01}\quad Obiettivo e Scena Museo\\
+      {\footnotesize\color{CollabMuted} Sale espositive, lucernario, quadri e sculture}\\[0.35cm]
+      \textbf{\color{CollabGold} 02}\quad Architettura della Scena\\
+      {\footnotesize\color{CollabMuted} \texttt{Geometry}, \texttt{ShapeGenerator}, \texttt{ObjLoader}, \texttt{Scene}}\\[0.35cm]
+      \textbf{\color{CollabGold} 03}\quad Trasformazioni Gerarchiche\\
+      {\footnotesize\color{CollabMuted} \texttt{Transform}, pivot e \texttt{Scene::worldMatrix()}}\\[0.35cm]
+      \textbf{\color{CollabGold} 04}\quad Telecamera e 4 Viste\\
+      {\footnotesize\color{CollabMuted} \texttt{Camera}, \texttt{InputController}, \texttt{ViewportManager}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{CollabGold} 05}\quad Collisioni Telecamera--Ambiente\\
+      {\footnotesize\color{CollabMuted} \texttt{AABB} dinamiche e \texttt{resolveSphereCollision()}}\\[0.35cm]
+      \textbf{\color{CollabGold} 06}\quad Illuminazione e Materiali\\
+      {\footnotesize\color{CollabMuted} 2 luci indipendenti, Phong vs Blinn--Phong}\\[0.35cm]
+      \textbf{\color{CollabGold} 07}\quad Modelli di Shading e Normal Matrix\\
+      {\footnotesize\color{CollabMuted} Flat, Gouraud e Phong negli shader GLSL}\\[0.35cm]
+      \textbf{\color{CollabGold} 08}\quad Texture 2D, Skybox e GUI\\
+      {\footnotesize\color{CollabMuted} Tiling UV, \texttt{samplerCube}, \texttt{GuiLayer} e Reset visita}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 3: ARCHITETTURA DELLA SCENA
+% ------------------------------------------------------------
+\begin{frame}{Architettura della Scena}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item \textbf{\color{CollabGold}\texttt{Geometry}:} incapsula \texttt{VAO}, 4 \texttt{VBO} (posizioni, colori, normali, UV), \texttt{EBO} e calcola \texttt{boundsMin\_} / \texttt{boundsMax\_}.
+        \item \textbf{\color{CollabGold}\texttt{ShapeGenerator}:} genera primitive procedurali (\texttt{cube}, \texttt{plane}, \texttt{pyramid}, \texttt{sphere}, \texttt{torus}, \texttt{cylinder}, \texttt{cone}).
+        \item \textbf{\color{CollabGold}\texttt{ObjLoader}:} carica mesh \texttt{.obj} e materiali \texttt{.mtl} (\texttt{Kd}, \texttt{Ks}, \texttt{Ns}, \texttt{map\_Kd}) tramite Assimp in \texttt{Instance::material}.
+        \item \textbf{\color{CollabGold}\texttt{Scene}:} grafo a 2 livelli \texttt{Object} $\rightarrow$ \texttt{Instance} con condivisione delle \texttt{Geometry} su GPU senza duplicazioni.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{tikzpicture}
+        \node[draw=CollabGold, fill=CollabCard, rounded corners, text width=4.8cm, align=center, inner sep=7pt] (s) at (0,3.2) {\textbf{\color{CollabGold}Scene}\\Archivio \texttt{Geometry} + lista \texttt{Object}};
+        \node[draw=CollabCream, fill=CollabCard, rounded corners, text width=4.8cm, align=center, inner sep=7pt] (o) at (0,1.6) {\textbf{Object} (\texttt{Transform})\\Gruppo logico + flag \texttt{collidable}};
+        \node[draw=CollabCream, fill=CollabCard, rounded corners, text width=4.8cm, align=center, inner sep=7pt] (i) at (0,0) {\textbf{Instance} (\texttt{Transform})\\Indice \texttt{Geometry} + \texttt{Material}};
+        \draw[->, CollabGold, thick] (s) -- (o);
+        \draw[->, CollabGold, thick] (o) -- (i);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 4: TRASFORMAZIONI GERARCHICHE
+% ------------------------------------------------------------
+\begin{frame}{Gestione delle Trasformazioni}
+  \begin{itemize}
+    \item Ogni \texttt{Object} e ogni \texttt{Instance} eredita da \textbf{\color{CollabGold}\texttt{Transform}} (\texttt{Scene.h}), con parametri persistenti \texttt{position}, \texttt{rotation} (Eulero XYZ), \texttt{scale} e \texttt{pivot}.
+    \item Composizione attorno al pivot in \texttt{Transform::updateModelMatrix()}:
+    \[
+      M = T(\text{position}) \cdot T(\text{pivot}) \cdot R_z \cdot R_y \cdot R_x \cdot S \cdot T(-\text{pivot})
+    \]
+    \item Trasformazione gerarchica globale calcolata da \textbf{\color{CollabGold}\texttt{Scene::worldMatrix()}}:
+    \[
+      M_{\text{world}} = M_{\text{object}} \cdot M_{\text{normalization}} \cdot M_{\text{source}} \cdot M_{\text{part}}
+    \]
+    \item Consente di costruire oggetti composti (cornici, piedistalli, sculture procedurali) muovendo l'intero \texttt{Object} o le singole parti.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 5: TELECAMERA E NAVIGAZIONE
+% ------------------------------------------------------------
+\begin{frame}{Telecamera, Viste e Controlli}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item \textbf{\color{CollabGold}\texttt{Camera}:} genera \textit{View Matrix} (\texttt{glm::lookAt}) e \textit{Projection Matrix} (\texttt{glm::perspective}), con resize automatico.
+        \item \textbf{Navigazione indipendente dal framerate:} spostamenti \texttt{WASD+QE} moltiplicati per \texttt{dt} (\textit{delta time}) in \texttt{InputController}.
+        \item \textbf{Modalità disponibili:} Free Look (\texttt{F6}), orbita con mouse (\texttt{TAB}), 4 viste (\texttt{F5}: 3 ortografiche fisse + 1 prospettica interattiva).
+        \item \textbf{Reset visita:} pulsante in \texttt{GuiLayer} che ripristina \texttt{initialCamPos}, \texttt{initialCamTarget} e \texttt{initialCamFov}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{tikzpicture}
+        \draw[CollabGold, line width=1pt, rounded corners=4pt] (0,0) rectangle (5.6,3.8);
+        \node[text=CollabCream, align=center, font=\small] at (2.8,1.9) {\textbf{Spazio Screenshot}\\[0.2cm]\color{CollabMuted}Modalità 4 viste (\texttt{F5})\\o navigazione Free Look};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 6: COLLISIONI TELECAMERA-AMBIENTE
+% ------------------------------------------------------------
+\begin{frame}{Sistema di Collisioni Sfera--AABB}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item Gli ostacoli fisici con \texttt{Object::collidable = true} generano \textbf{\color{CollabGold}\texttt{AABB}} in spazio mondo tramite \texttt{Scene::collidableAABBs()}.
+        \item La telecamera è modellata come sfera di raggio $r = 0.45$.
+        \item \texttt{Scene::resolveSphereCollision()} calcola il punto più vicino $q = \text{clamp}(p', b_{\min}, b_{\max})$ e respinge la sfera se $\|p' - q\|^2 < r^2$.
+        \item Eseguito su \textbf{2 iterazioni}: garantisce \textbf{scorrimento fluido} lungo pareti e spigoli lasciando libera la rotazione dello sguardo.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{tikzpicture}
+        \fill[CollabCard, draw=CollabCream, thick] (0.5,0.5) rectangle (3.5,2.5);
+        \node[text=CollabCream, font=\footnotesize] at (2.0,1.5) {Ostacolo \texttt{AABB}};
+        \draw[CollabGold, thick, fill=CollabGold!20] (4.1,1.6) circle (0.6cm);
+        \fill[CollabGold] (4.1,1.6) circle (1.8pt);
+        \node[text=CollabGold, font=\footnotesize] at (4.1,2.45) {Camera ($r=0.45$)};
+        \fill[CollabCream] (3.5,1.6) circle (2pt);
+        \node[text=CollabCream, font=\scriptsize, anchor=south east] at (3.5,1.65) {$q$};
+        \draw[->, CollabGold, thick] (3.5,1.6) -- (4.1,1.6);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 7: ILLUMINAZIONE E BLINN-PHONG
+% ------------------------------------------------------------
+\begin{frame}{Illuminazione, Materiali e Blinn--Phong}
+  \begin{itemize}
+    \item \textbf{\color{CollabGold}Due sorgenti luminose indipendenti:} \texttt{uLightPosition} (gialla) e \texttt{uLightPosition2} (ciano), regolabili separatamente da \texttt{GuiLayer} (controlli $X, Y, Z$ dedicati per Luce 2).
+    \item \textbf{Contributi combinati:} funzione condivisa \texttt{evalLight()} in \texttt{objects.vert/.frag} con termine ambientale unico, diffuso di Lambert $\max(N \cdot L, 0)$ e speculare.
+    \item \textbf{\color{CollabGold}Phong vs Blinn--Phong (\texttt{uSpecularModel}):}
+    \begin{center}
+      \begin{tabular}{ll}
+        \toprule
+        \color{CollabGold}\textbf{Phong classico} & \color{CollabGold}\textbf{Blinn--Phong} \\
+        \midrule
+        $R = \text{reflect}(-L, N)$ & $H = \text{normalize}(L + V)$ \\
+        $\text{spec} = \max(R \cdot V, 0)^{\text{shininess}}$ & $\text{spec} = \max(N \cdot H, 0)^{\text{shininess}}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \item Materiali distinti (\texttt{diffuseColor}, \texttt{specularColor}, \texttt{shininess}) per evidenziare le differenze.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 8: SHADING E NORMAL MATRIX
+% ------------------------------------------------------------
+\begin{frame}{Modelli di Shading e Normal Matrix}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item \textbf{\color{CollabGold}Flat (\texttt{0}):} illuminazione per frammento con normale geometrica di faccia $\text{normalize}(\text{cross}(\text{dFdx}(P), \text{dFdy}(P)))$.
+        \item \textbf{\color{CollabGold}Gouraud (\texttt{1}):} illuminazione valutata ai vertici nel vertex shader e interpolata dalla GPU.
+        \item \textbf{\color{CollabGold}Phong (\texttt{2}):} normali interpolate e rinormalizzate nel fragment shader.
+        \item \textbf{\color{CollabGold}Normal Matrix:} $\text{transpose}(\text{inverse}(\text{mat3}(u_{\text{Model}})))$ in \texttt{objects.vert} per preservare l'ortogonalità delle normali con scale non uniformi.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{tikzpicture}
+        \draw[CollabGold, line width=1pt, rounded corners=4pt] (0,0) rectangle (5.4,3.8);
+        \node[text=CollabCream, align=center, font=\small] at (2.7,1.9) {\textbf{Spazio Screenshot}\\[0.2cm]\color{CollabMuted}Confronto Flat / Gouraud / Phong\\e Phong vs Blinn--Phong};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 9: TEXTURE 2D E SKYBOX
+% ------------------------------------------------------------
+\begin{frame}{Texture 2D, Tiling UV e Skybox}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item \textbf{\color{CollabGold}Texture 2D (\texttt{Texture2D}, \texttt{TextureLibrary}):} campionate con \texttt{sampler2D} e coordinate \texttt{vUV * uUvTiling} per ripetizione su pavimenti e muri.
+        \item \textbf{Fallback 1x1 bianca:} evita texture incomplete su materiali senza mappa diffusa.
+        \item \textbf{\color{CollabGold}Skybox (\texttt{Skybox}, \texttt{skybox.vert/.frag}):} cubemap a 6 facce campionata con \texttt{samplerCube}.
+        \item \textbf{Sfondo infinito:} \texttt{mat4(mat3(view))} rimuove la traslazione della camera e \texttt{GL\_LEQUAL} impedisce di coprire la scena.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{tikzpicture}
+        \draw[CollabGold, line width=1pt, rounded corners=4pt] (0,0) rectangle (5.4,3.8);
+        \node[text=CollabCream, align=center, font=\small] at (2.7,1.9) {\textbf{Spazio Screenshot}\\[0.2cm]\color{CollabMuted}Pavimento con tiling,\\quadri e lucernario Skybox};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 10: CHIUSURA
+% ------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,font=\small\sffamily,text=CollabCream] at ([xshift=1.0cm,yshift=-0.7cm]current page.north west) {Collab Studio \,|\, Computer Graphics};
+    \node[anchor=east,font=\small\sffamily,text=CollabMuted] at ([xshift=-1.0cm,yshift=-0.7cm]current page.north east) {GRAZIE PER L'ATTENZIONE};
+    \draw[CollabCream, line width=0.6pt] ([xshift=1.0cm,yshift=-1.05cm]current page.north west) -- ([xshift=-1.0cm,yshift=-1.05cm]current page.north east);
+    \fill[CollabCream] (current page.south west) -- ([yshift=0.5cm]current page.south west) .. controls ([xshift=5cm,yshift=0.7cm]current page.south west) and ([xshift=11cm,yshift=0.3cm]current page.south west) .. ([yshift=0.55cm]current page.south east) -- (current page.south east) -- cycle;
+    \node[text=CollabGold,font=\Huge] at ([xshift=2.0cm,yshift=2.2cm]current page.south west) {$\star$};
+  \end{tikzpicture}
+
+  \vspace*{2.2cm}
+  \begin{center}
+    {\fontsize{42}{46}\selectfont\rmfamily\textbf{Grazie}}\\[0.4cm]
+    {\large\color{CollabGold} Museo 3D Interattivo -- C++ / OpenGL 3.3 Core}\\[0.35cm]
+    {\small\color{CollabMuted} Codice sorgente, shader, modelli OBJ/MTL, relazione tecnica e demo interattiva.}
+  \end{center}
+\end{frame}
+
+\end{document}
