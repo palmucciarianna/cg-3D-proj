@@ -116,7 +116,9 @@ MeshData convertMesh(const aiMesh* mesh) {
     return out;
 }
 
-// Converte un aiMaterial di Assimp (letto dal file .mtl) in un Material del progetto, caricando l'eventuale texture diffusa.
+// Converte un aiMaterial di Assimp (letto dal file .mtl, Material Template Library) in un Material del progetto.
+// Il file .mtl contiene i parametri visivi del materiale: colore diffuso (Kd), colore speculare (Ks),
+// lucentezza/shininess (Ns) ed eventuale texture diffusa (map_Kd), che Renderer invierà poi agli shader.
 Material convertMaterial(const aiMaterial* source, TextureLibrary& textures,
                          const std::filesystem::path& directory,
                          std::string& materialName) {
