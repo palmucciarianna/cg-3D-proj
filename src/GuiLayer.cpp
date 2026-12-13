@@ -318,9 +318,11 @@ void GuiLayer::drawObjectEditor() {
     ImGui::Checkbox("Visibile##object", &obj.visible);
     ImGui::Checkbox("Selezionabile##object", &obj.selectable);
     editTransform(obj);
-    // Mostra le coordinate correnti del pivot locale e permette di ricentrarlo sulla mesh.
+    // Mostra le coordinate correnti del pivot locale.
     ImGui::Text("Pivot locale: %.2f, %.2f, %.2f",
                 obj.pivot.x, obj.pivot.y, obj.pivot.z);
+    // Centra il pivot (centro di rotazione e scalatura) sul punto medio del bounding box
+    // dell'Object, compensando `position` affinché la mesh resti ferma sullo schermo.
     if (ImGui::Button("Centra pivot sulla geometria")) {
         if (!scene_.centerObjectPivot(static_cast<std::size_t>(selected_)))
             message_ = "Impossibile calcolare il pivot: geometria non disponibile";
