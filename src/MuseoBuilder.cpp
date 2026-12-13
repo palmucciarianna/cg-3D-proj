@@ -1,3 +1,19 @@
+// modificato per progetto
+// ============================================================================
+// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: MuseoBuilder.cpp
+// ----------------------------------------------------------------------------
+// 1. A COSA SERVE:
+//    - Implementa la costruzione delle 3 sale del museo: pavimento esteso con
+//      tiling UV, muri perimetrali e divisori con AABB collidable, porta
+//      d'ingresso, piedistalli, panchina, quadri con texture e opere .obj/.mtl.
+//    - Posiziona le sculture procedurali delegate a ScultureMuseo.
+// 2. A CHI È COLLEGATA:
+//    - Usa Scene (addObject, addPart), ObjLoader::loadInto(), TextureLibrary
+//      e ScultureMuseo; è richiamata da GeneraAmbiente::creaMuseo().
+// 3. FORMULE & PRINCIPI CG CHIAVE:
+//    - Materiali, UV tiling (uvTiling) su superfici ampie e flag collidable
+//      per abilitare le collisioni sfera-AABB della camera su pareti e opere.
+// ============================================================================
 #include "MuseoBuilder.h"
 #include "ScultureMuseo.h"
 #include "Scene.h"

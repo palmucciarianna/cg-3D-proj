@@ -1,3 +1,4 @@
+// modificato per progetto
 // ============================================================================
 // GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: ObjLoader.cpp
 // ----------------------------------------------------------------------------
@@ -183,11 +184,10 @@ std::vector<std::size_t> ObjLoader::loadInto(Scene& scene, TextureLibrary& textu
     // - GenSmoothNormals: genera normali smooth se mancanti nel file
     // - JoinIdenticalVertices: fonde vertici duplicati per sfruttare l'EBO
     // - SortByPType: separa punti/linee/triangoli in mesh distinte
-    // - ImproveCacheLocality: riordina i triangoli per ottimizzare la vertex cache GPU
+    // - ImproveCacheLocality: riordina i triangoli per ottimizzare la vertex cache GPU (disattivato per velocizzare l'avvio)
     const aiScene* imported=importer.ReadFile(filename,
         aiProcess_Triangulate | aiProcess_GenSmoothNormals |
-        aiProcess_JoinIdenticalVertices | aiProcess_SortByPType |
-        aiProcess_ImproveCacheLocality);
+        aiProcess_JoinIdenticalVertices | aiProcess_SortByPType /* | aiProcess_ImproveCacheLocality */ );
     // Verifica che il caricamento abbia prodotto una scena valida con almeno una mesh.
     if (!imported || !imported->mRootNode || !imported->HasMeshes())
         throw std::runtime_error(std::string("Impossibile leggere OBJ: ")+importer.GetErrorString());

@@ -1,3 +1,17 @@
+// modificato per progetto
+// ============================================================================
+// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: ScultureMuseo.h
+// ----------------------------------------------------------------------------
+// 1. A COSA SERVE:
+//    - Dichiara i metodi factory delle sculture procedurali composte del museo:
+//      BalloonDog, ConiInEquilibrio, TotemCubi, MonoliteCubista, SferaInGabbia.
+// 2. A CHI È COLLEGATA:
+//    - Usata da MuseoBuilder::build() (e opzionalmente dalla GUI) per popolare
+//      Scene con oggetti composti da più Instance sotto un unico Object.
+// 3. FORMULE & PRINCIPI CG CHIAVE:
+//    - Modellazione gerarchica per parti (Object -> Instance) e configurazione
+//      mirata di materiale/shading per mostrare Flat, Phong e Blinn-Phong.
+// ============================================================================
 #pragma once
 
 #include <array>

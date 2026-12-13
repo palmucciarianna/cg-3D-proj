@@ -1,3 +1,4 @@
+// modificato per progetto
 // ============================================================================
 // GUIDA RAPIDA PER L'ORALE - CLASSE: GuiLayer (Interfaccia Utente Dear ImGui)
 // ----------------------------------------------------------------------------

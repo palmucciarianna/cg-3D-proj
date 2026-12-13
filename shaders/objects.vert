@@ -1,5 +1,20 @@
 
 #version 330 core
+// modificato per progetto
+// ============================================================================
+// GUIDA RAPIDA PER L'ORALE - SHADER: objects.vert
+// ----------------------------------------------------------------------------
+// 1. A COSA SERVE:
+//    - Vertex shader principale della scena: trasforma posizioni (Model-View-
+//      Projection) e normali in World Space, e calcola l'illuminazione ai
+//      vertici quando è attivo il Gouraud shading.
+// 2. A CHI È COLLEGATA:
+//    - Compilato da Shader/Renderer; passa attributi interpolati a objects.frag.
+// 3. FORMULE & PRINCIPI CG CHIAVE:
+//    - Normal Matrix: transpose(inverse(mat3(uModel))) per scale non uniformi.
+//    - evalLight() con due luci (uLightPosition, uLightPosition2) e selettore
+//      uSpecularModel (0 = Phong R·V, 1 = Blinn-Phong N·H).
+// ============================================================================
 
 // ============================================================
 // 1. ATTRIBUTI DEI VERTICI
@@ -55,28 +70,36 @@ out vec3 vGouraudSpecular;
 out vec3 vGouraudColor;
 
 
+// Scelta Phong / Blinn-Phong (uSpecularModel)
 // AGGIUNTO: Helper condiviso per valutare diffuso (Lambert) e speculare (Phong o Blinn-Phong) di una singola luce.
 void evalLight(vec3 lightPos, vec3 worldPos, vec3 N, vec3 V,
                out float outLambert, out float outSpecular)
 {
+    // Vettore unitario dal vertice verso la sorgente luminosa (L).
     vec3 L = normalize(lightPos - worldPos);
+    // Legge di Lambert: coseno dell'angolo tra normale N e luce L (clampato >= 0).
     outLambert = max(dot(N, L), 0.0);
+    // Inizializza a zero il contributo speculare (resta 0 se la faccia è in ombra).
     outSpecular = 0.0;
 
+    // Calcola il riflesso speculare solo se la superficie riceve luce (N·L > 0).
     if (outLambert > 0.0)
     {
         float cosAlpha = 0.0;
-        if (uSpecularModel == 1)
-        {
+        if (uSpecularModel == 1) // Blinn-Phong
+        { // Calcolo del vettore HalfWay (a metà tra luce L e vista V)
             vec3 H = normalize(L + V);
+            // Coseno dell'angolo tra normale N e vettore halfway H.
             cosAlpha = max(dot(N, H), 0.0);
         }
         else
-        {
+        { // Phong classico: calcolo del vettore riflesso R della luce rispetto a N
             vec3 R = reflect(-L, N);
+            // Coseno dell'angolo tra riflesso R e direzione verso la camera V.
             cosAlpha = max(dot(R, V), 0.0);
         }
 
+        // Eleva il coseno alla potenza della lucentezza (shininess >= 1): più è alta, più il punto luce è piccolo e concentrato.
         outSpecular = pow(cosAlpha, max(uShininess, 1.0));
     }
 }

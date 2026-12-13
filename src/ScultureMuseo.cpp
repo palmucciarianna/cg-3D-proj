@@ -1,3 +1,16 @@
+// modificato per progetto
+// ============================================================================
+// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: ScultureMuseo.cpp
+// ----------------------------------------------------------------------------
+// 1. A COSA SERVE:
+//    - Costruisce 5 sculture procedurali composte assemblando primitive base
+//      (sfere, coni, cubi, cilindri, tori) con trasformazioni TRS locali.
+// 2. A CHI È COLLEGATA:
+//    - Opera su Scene::addObject() e Scene::addPart(); chiamata da MuseoBuilder.
+// 3. FORMULE & PRINCIPI CG CHIAVE:
+//    - Trasformazioni gerarchiche per parte (setTRS), shadingMode mirato
+//      (es. Flat shading sul MonoliteCubista) e shininess elevata per speculare.
+// ============================================================================
 #include "ScultureMuseo.h"
 #include "Scene.h"
 
