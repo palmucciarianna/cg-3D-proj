@@ -60,3 +60,4 @@ Oppure doppio click su **`Avvia_Museo3D.bat`**.
 - **Poly Pizza (`models/polypizza/`):** [poly.pizza](https://poly.pizza/) (CC0).
 - **Sketchfab (`models/sketchfab/`):** [sketchfab.com](https://sketchfab.com/) (CC0 / CC-BY).
 - **PolyHaven (`textures/skybox_*`):** [polyhaven.com](https://polyhaven.com/) (CC0 — `cedar_bridge_sunset_1`, `cobblestone_parish_road`, `homecoming_center_rooftop`).
+- **UrbanEye3D (`models/vari/street_lamp/`):** [github.com/Zkir/UrbanEye3D](https://github.com/Zkir/UrbanEye3D) (CC0 1.0 Universal — `street_lamp.obj/.mtl`).
