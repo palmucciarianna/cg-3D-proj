@@ -490,7 +490,6 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
                     if (folderName == "skybox_cedar_bridge_sunset_1") return "Cedar Bridge Sunset (PolyHaven)";
                     if (folderName == "skybox_cobblestone_parish_road") return "Cobblestone Parish Road (PolyHaven)";
                     if (folderName == "skybox_homecoming_center_rooftop") return "Homecoming Center Rooftop (PolyHaven)";
-                    if (folderName == "skybox_pergola_walkway") return "Pergola Walkway (PolyHaven)";
                     return folderName;
                 };
                 std::vector<SkyboxOption> skyboxes;
