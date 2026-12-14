@@ -38,7 +38,7 @@
 
 ### §6. Texture 2D e cubemapping
 - **6.1 Texture 2D + `sampler2D` + tiling UV:** **FATTO** — `Texture2D`, `TextureLibrary`, `uUvTiling` (es. `12x6` su `PavimentoMuseo`, `12x3` sui muri).
-- **6.2 Skybox cubemap + `samplerCube` + depth test:** **FATTO** — `Skybox` (`skybox.vert/.frag`), `mat4(mat3(view))` senza traslazione, `GL_LEQUAL` e lucernario aperto sul soffitto.
+- **6.2 Skybox cubemap + `samplerCube` + depth test:** **FATTO** — `Skybox` (`skybox.vert/.frag`), `mat4(mat3(view))` senza traslazione, `GL_LEQUAL`, lucernario aperto sul soffitto e selettore/tasto **`Cambia sfondo`** in ImGui con cubemap multiple (`textures/skybox*`).
 
 ### §7. Interfaccia, controlli e robustezza
 - **7.1 Comandi a schermo:** **FATTO** — Riepilogo scorciatoie e stato nella tab `Scena`.
@@ -48,7 +48,8 @@
 
 ### §9. Consegna
 - **Codice + CMake + `.bat`/`.command` + risorse + `README.md`:** **FATTO** in `consegna/proj-3D/` (senza `doc/` e `README_STUDIO.md`).
-- **Relazione tecnica (`doc/relazionetex/relazione.pdf`):** bozza pronta, da completare con 4–5 screenshot reali prima di inviare.
+- **Relazione tecnica (`doc/relazionetex/relazione.pdf`):** compilata con tutte le immagini rappresentative in `doc/img/` (e presentazioni Canva in `doc/presentazionecanva/canva-made/`).
+- **Guide aggiuntive per l'orale:** vedi [GUIDA_CLASSI.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_CLASSI.md), [GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md) e [ARCHITETTURA_POSIZIONI_MUSEO.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/ARCHITETTURA_POSIZIONI_MUSEO.md).
 
 ---
 
@@ -69,9 +70,11 @@
 - **`Shader` / `ShaderMaker`:** compilano e linkano `objects.vert/.frag` e `skybox.vert/.frag` e inviano gli uniform alla GPU.
 - **`Material` (`Material.h`):** struct con `diffuseColor`, `specularColor`, `shininess`, `shadingMode` (Flat/Gouraud/Phong), `specularModel` (Phong/Blinn–Phong), `uvTiling` e `diffuseTexture`.
 - **`Texture2D` & `TextureLibrary`:** caricano immagini con `stb_image` generando mipmap (`GL_LINEAR_MIPMAP_LINEAR`) e le mettono in cache.
-- **`Skybox` (`Skybox.h`):** carica 6 facce in `GL_TEXTURE_CUBE_MAP`, usa `mat4(mat3(view))` per annullare la traslazione e disegna con `GL_LEQUAL`.
-- **`GeneraAmbiente` (`GeneraAmbiente.h/.cpp`):** costruisce gli oggetti composti (`Albero`, `Palazzo`, e tutto il `creaMuseo`: pavimento, muri, porta, divisori temporanei, cornici, piedistalli e le 4 sculture procedurali).
-- **`GuiLayer` (`GuiLayer.h/.cpp`):** interfaccia Dear ImGui con tab `Scena`, `Oggetti` (scan ricorsivo di `models/`) e `Materiali` (Flat/Gouraud/Phong, Phong/Blinn–Phong, texture, `.mtl`).
+- **`Skybox` (`Skybox.h`):** carica 6 facce in `GL_TEXTURE_CUBE_MAP` tramite `load()` (supporta `px..nz` e `posx..negz`), usa `mat4(mat3(view))` per annullare la traslazione e disegna con `GL_LEQUAL`.
+- **`GeneraAmbiente` (`GeneraAmbiente.h/.cpp`):** costruisce gli oggetti composti (`Albero`, `Palazzo`) e delega l'allestimento del museo a `MuseoBuilder`.
+- **`MuseoBuilder` (`MuseoBuilder.h/.cpp`):** costruisce pavimento infinito, 3 sale, porta, divisori temporanei, piedistalli, cornici/quadri e carica i modelli `.obj/.mtl`.
+- **`ScultureMuseo` (`ScultureMuseo.h/.cpp`):** crea le sculture procedurali composte (`ConiInEquilibrio`, `TotemCubi`, `MonoliteCubista`, `SferaInGabbia`, `BalloonDog`).
+- **`GuiLayer` (`GuiLayer.h/.cpp`):** interfaccia Dear ImGui con tab `Scena` (incluso selettore/tasto `Cambia sfondo` Skybox), `Oggetti` (scan ricorsivo di `models/`) e `Materiali` (Flat/Gouraud/Phong, Phong/Blinn–Phong, texture, `.mtl`).
 
 ---
 

@@ -200,3 +200,22 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
    - **GUI:** `include/GuiLayer.h` (`consumeResetVisit()`) e `src/GuiLayer.cpp` (pulsante `"Reset visita"` nella tab `Scena`).
    - **Ripristino:** `src/main.cpp` salva `initialCamPos`, `initialCamTarget`, `initialCamFov` e li riapplica quando `gui.consumeResetVisit()` è `true`.
    - **Verifica in app:** spostati con `WASD` o ruota la camera, poi clicca `"Reset visita"` nella tab `Scena` per tornare subito all'inquadratura iniziale.
+
+---
+
+## 8. Aggiornamenti Finali: Skybox Multipla, Performance e Documenti di Studio
+
+- **Selettore e tasto `Cambia sfondo` Skybox:**
+  - `include/Skybox.h`: estratto `Skybox::load(directory)` per ricaricare la cubemap a runtime, supportando sia `px/nx/py/ny/pz/nz` (`.png/.jpg`) sia `posx/negx/...` (`.jpg/.png`, formato Humus).
+  - `include/Renderer.h`: aggiunti `setSkyboxDirectory()` e `skyboxDirectory()`.
+  - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, scansiona `textures/skybox*` mostrando la `Combo` di selezione + il tasto **`Cambia sfondo`**.
+  - Cubemap già pronte in `textures/`: `skybox` (default), `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road`, `skybox_homecoming_center_rooftop` (da PolyHaven, convertite in 6 facce `512×512` PNG). Eventuali pacchetti Humus (`ID=127`, `124`, `117`, protetti da Security Check browser) possono essere estratti in `textures/skybox_humus_127`, `_124`, `_117` e vengono riconosciuti automaticamente.
+- **Modularizzazione & Velocizzazione avvio:**
+  - La costruzione del museo è divisa tra `MuseoBuilder` (`src/MuseoBuilder.cpp`) e `ScultureMuseo` (`src/ScultureMuseo.cpp`).
+  - Build configurata in **`Release` (`-O3`)** + `aiProcess_ImproveCacheLocality` disattivato (commentato) in `src/ObjLoader.cpp` per velocizzare il caricamento iniziale dei modelli `.obj`.
+- **Guide di studio in `doc/`:**
+  - `doc/GUIDA_CLASSI.md`: spiegazione ordinata di ogni classe, shader e file del progetto.
+  - `doc/GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md`: scaletta cronometrata 8–10 minuti per slide Canva + demo live.
+  - `doc/ARCHITETTURA_POSIZIONI_MUSEO.md`: coordinate e scelte progettuali di ogni elemento del museo.
+  - `doc/GUIDA_ORALE_E_DOMANDE.md`: verifica specifiche + collegamento alle 58 domande d'esame.
+  - Worktree separato `../proj-3D-differenze` (branch `studio-differenze` resettato a `0a174fb`) per vedere tutte le modifiche rispetto alla base della prof senza toccare `main`.

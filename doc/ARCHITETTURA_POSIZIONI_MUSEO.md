@@ -10,8 +10,9 @@ Questo documento descrive **come sono state scelte le coordinate** e **dove si t
 ---
 
 ## 1. Skybox (Sfondo Cubemap all'infinito)
-- **Dove è definita:** [Skybox.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Skybox.h), [skybox.vert](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/skybox.vert), [skybox.frag](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/skybox.frag), texture in `textures/skybox/`.
+- **Dove è definita:** [Skybox.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Skybox.h), [skybox.vert](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/skybox.vert), [skybox.frag](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/skybox.frag), texture in `textures/skybox*`.
 - **Come è posizionata:** non ha una posizione fissa nel mondo. Viene disegnata come cubo unitario `[-1, 1]^3` centrato sulla camera azzerando la traslazione della *View Matrix* (`mat4(mat3(view))`) e fissando la profondità massima (`gl_Position = clip.xyww` con test `GL_LEQUAL`), così resta sempre dietro a tutto il museo come cielo infinito visibile dal **lucernario** e dalla **porta d'ingresso**.
+- **Cambio sfondo a runtime:** in [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp) è presente il selettore + tasto **`Cambia sfondo`** che richiama `Renderer::setSkyboxDirectory()` (`Skybox::load()`) per passare tra `textures/skybox` (default), `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road` e `skybox_homecoming_center_rooftop` (ed eventuali cartelle `skybox_humus_*`).
 
 ---
 
