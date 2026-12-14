@@ -55,6 +55,10 @@ public:
     void setSkyboxEnabled(bool value) { skyboxEnabled_ = value; }
     // Restituisce true se lo Skybox è attualmente abilitato.
     bool skyboxEnabled() const { return skyboxEnabled_; }
+    // Cambia a runtime la cartella della cubemap Skybox.
+    bool setSkyboxDirectory(const std::string& directory) { return skybox_.load(directory); }
+    // Restituisce la cartella Skybox attualmente caricata.
+    const std::string& skyboxDirectory() const { return skybox_.directory(); }
 
     // Imposta la posizione 3D della prima sorgente luminosa puntiforme nello spazio del mondo.
     void setLightPosition(const glm::vec3& position) { lightPosition_ = position; }

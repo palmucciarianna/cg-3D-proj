@@ -479,6 +479,72 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             if (ImGui::SliderFloat("Dimensione anchor (pixel)", &anchorPixels, 3.0f, 35.0f, "%.0f"))
                 renderer.setAnchorSizePixels(anchorPixels);
             ImGui::Checkbox("Skybox", &showCubemap_);
+            // Selettore e pulsante per cambiare la cubemap Skybox tra quelle disponibili in textures/.
+            {
+                struct SkyboxOption { std::string label; std::string dir; };
+                auto skyboxLabel = [](const std::string& folderName) -> std::string {
+                    if (folderName == "skybox") return "Default (Tramonto)";
+                    if (folderName == "skybox_humus_127") return "Humus #127";
+                    if (folderName == "skybox_humus_124") return "Humus #124";
+                    if (folderName == "skybox_humus_117") return "Humus #117";
+                    if (folderName == "skybox_cedar_bridge_sunset_1") return "Cedar Bridge Sunset (PolyHaven)";
+                    if (folderName == "skybox_cobblestone_parish_road") return "Cobblestone Parish Road (PolyHaven)";
+                    if (folderName == "skybox_homecoming_center_rooftop") return "Homecoming Center Rooftop (PolyHaven)";
+                    if (folderName == "skybox_pergola_walkway") return "Pergola Walkway (PolyHaven)";
+                    return folderName;
+                };
+                std::vector<SkyboxOption> skyboxes;
+                std::error_code ec;
+                if (std::filesystem::exists("textures", ec)) {
+                    for (const auto& entry : std::filesystem::directory_iterator("textures", ec)) {
+                        if (!entry.is_directory()) continue;
+                        const std::string name = entry.path().filename().string();
+                        if (name.rfind("skybox", 0) != 0) continue;
+                        const std::string dir = entry.path().generic_string();
+                        if (std::filesystem::exists(dir + "/px.png", ec) ||
+                            std::filesystem::exists(dir + "/px.jpg", ec) ||
+                            std::filesystem::exists(dir + "/posx.jpg", ec) ||
+                            std::filesystem::exists(dir + "/posx.png", ec)) {
+                            skyboxes.push_back({skyboxLabel(name), dir});
+                        }
+                    }
+                    std::sort(skyboxes.begin(), skyboxes.end(),
+                              [](const SkyboxOption& a, const SkyboxOption& b) {
+                                  if (a.dir == "textures/skybox") return true;
+                                  if (b.dir == "textures/skybox") return false;
+                                  return a.label < b.label;
+                              });
+                }
+                if (!skyboxes.empty()) {
+                    int currentIdx = 0;
+                    for (int i = 0; i < static_cast<int>(skyboxes.size()); ++i) {
+                        if (skyboxes[i].dir == renderer.skyboxDirectory()) {
+                            currentIdx = i;
+                            break;
+                        }
+                    }
+                    ImGui::SetNextItemWidth(210.0f);
+                    if (ImGui::BeginCombo("##SkyboxSelect", skyboxes[currentIdx].label.c_str())) {
+                        for (int i = 0; i < static_cast<int>(skyboxes.size()); ++i) {
+                            const bool isSelected = (i == currentIdx);
+                            if (ImGui::Selectable(skyboxes[i].label.c_str(), isSelected)) {
+                                showCubemap_ = true;
+                                renderer.setSkyboxDirectory(skyboxes[i].dir);
+                                message_ = "Skybox caricata: " + skyboxes[i].label;
+                            }
+                            if (isSelected) ImGui::SetItemDefaultFocus();
+                        }
+                        ImGui::EndCombo();
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Cambia sfondo")) {
+                        const int nextIdx = (currentIdx + 1) % static_cast<int>(skyboxes.size());
+                        showCubemap_ = true;
+                        renderer.setSkyboxDirectory(skyboxes[nextIdx].dir);
+                        message_ = "Skybox caricata: " + skyboxes[nextIdx].label;
+                    }
+                }
+            }
             // TRS mouse
             ImGui::Checkbox("Navigazione mouse", &navigationMode_);
             ImGui::Checkbox("Collisioni camera", &collisionsEnabled_);

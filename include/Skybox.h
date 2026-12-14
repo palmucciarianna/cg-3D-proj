@@ -1,3 +1,4 @@
+// modificato per progetto
 // ============================================================================
 // GUIDA RAPIDA PER L'ORALE - CLASSE: Skybox (Cubemap Ambientale a Infinito)
 // ----------------------------------------------------------------------------
@@ -30,8 +31,10 @@
 #include <stb_image.h>
 #include "Shader.h"
 #include <array>
+#include <filesystem>
 #include <iostream>
 #include <string>
+#include <vector>
 
 // Classe RAII che gestisce la geometria del cubo, la cubemap OpenGL e il relativo shader.
 class Skybox {
@@ -67,56 +70,72 @@ public:
 
         // Genera l'ID della texture cubemap.
         glGenTextures(1, &cubemap_);
-        // Collega la texture al target GL_TEXTURE_CUBE_MAP.
+        load(directory);
+        // // Codice originale della prof spostato in load(directory) per supportare il cambio sfondo a runtime:
+        // // glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap_);
+        // // std::vector<std::string> names = { "px.png", "nx.png", "py.png", "ny.png", "pz.png", "nz.png" };
+        // // stbi_set_flip_vertically_on_load(0);
+        // // for (unsigned i = 0; i < 6; ++i) { ... stbi_load(...) ... glTexImage2D(...) ... }
+        // // glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        // // glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        // // glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S/T/R, GL_CLAMP_TO_EDGE);
+        // // glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+    }
+
+    // Carica (o ricarica a runtime) le 6 facce della cubemap da `directory`.
+    // Supporta sia px/nx/py/ny/pz/nz (.png/.jpg) sia posx/negx/... (.jpg/.png, stile Humus).
+    bool load(const std::string& directory) {
+        if (!cubemap_) glGenTextures(1, &cubemap_);
         glBindTexture(GL_TEXTURE_CUBE_MAP, cubemap_);
-        // Nomi dei 6 file immagine nell'ordine richiesto dalle costanti OpenGL (+X, -X, +Y, -Y, +Z, -Z).
-        std::vector<std::string> names = {
-    "px.png",  // +X
-    "nx.png",  // -X
-    "py.png",  // +Y
-    "ny.png",  // -Y
-    "pz.png",  // +Z
-    "nz.png"   // -Z
-        };
-        //const std::array<const char*, 6> names = {
-        //   "right.png", "left.png", "top.png", "bottom.png", "front.png", "back.png"
-        //};
-        // Caricamento delle sei facce della cubemap e impostazione dei filtri.
+
+        static const std::array<std::array<const char*, 4>, 6> candidates = {{
+            {"px.png", "px.jpg", "posx.jpg", "posx.png"},
+            {"nx.png", "nx.jpg", "negx.jpg", "negx.png"},
+            {"py.png", "py.jpg", "posy.jpg", "posy.png"},
+            {"ny.png", "ny.jpg", "negy.jpg", "negy.png"},
+            {"pz.png", "pz.jpg", "posz.jpg", "posz.png"},
+            {"nz.png", "nz.jpg", "negz.jpg", "negz.png"}
+        }};
+
         // La lettura avviene senza flip verticale: importante per una cubemap.
         stbi_set_flip_vertically_on_load(0);
-        // Cicla sulle 6 facce della cubemap (i da 0 a 5 corrisponde a GL_TEXTURE_CUBE_MAP_POSITIVE_X + i).
+        bool allLoaded = true;
         for (unsigned i = 0; i < 6; ++i) {
-            // Costruisce il percorso completo del file PNG della faccia i-esima.
-            const std::string path = directory + "/" + names[i];
+            std::string chosenPath;
+            for (const char* name : candidates[i]) {
+                const std::string candidate = directory + "/" + name;
+                if (std::filesystem::exists(candidate)) {
+                    chosenPath = candidate;
+                    break;
+                }
+            }
             int w = 0, h = 0, components = 0;
-            // Carica l'immagine forzando 3 canali RGB (8 bit per canale).
-            unsigned char* pixels = stbi_load(path.c_str(), &w, &h, &components, 3);
+            unsigned char* pixels = chosenPath.empty()
+                ? nullptr
+                : stbi_load(chosenPath.c_str(), &w, &h, &components, 3);
             if (pixels && w > 0 && h > 0) {
-                // Carica i pixel sulla faccia i-esima della cubemap in formato RGB8.
                 glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0,
                              GL_RGB8, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, pixels);
             } else {
-                // Un colore di riserva evita una cubemap incompleta.
+                allLoaded = false;
                 const unsigned char fallback[3] = { 75, 122, 180 };
-                // Carica una texture 1x1 azzurra di fallback sulla faccia mancante.
                 glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0,
                              GL_RGB8, 1, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, fallback);
-                // Segnala su stderr che il file immagine non è stato trovato.
-                std::cerr << "Skybox: immagine non trovata: " << path << '\n';
+                std::cerr << "Skybox: immagine non trovata in: " << directory << '\n';
             }
-            // Libera la memoria RAM allocata da stb_image per l'immagine appena caricata.
             stbi_image_free(pixels);
         }
-        // Imposta il filtro bilineare per minificazione e magnificazione della cubemap.
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        // Imposta il clamping ai bordi su tutti e tre gli assi (S, T, R) per evitare cuciture visibili tra facce.
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-        // Scollega la cubemap dal target attivo.
         glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+        currentDirectory_ = directory;
+        return allLoaded;
     }
+
+    const std::string& directory() const { return currentDirectory_; }
 
     // Distruttore RAII: rilascia texture, VBO e VAO dalla memoria GPU.
     ~Skybox() {
@@ -195,4 +214,6 @@ private:
     GLuint vbo_ = 0;
     // ID della texture OpenGL di tipo GL_TEXTURE_CUBE_MAP.
     GLuint cubemap_ = 0;
+    // Cartella attualmente caricata per la skybox.
+    std::string currentDirectory_;
 };
