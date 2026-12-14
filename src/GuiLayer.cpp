@@ -547,6 +547,8 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             // TRS mouse
             ImGui::Checkbox("Navigazione mouse", &navigationMode_);
             ImGui::Checkbox("Collisioni camera", &collisionsEnabled_);
+            // Attiva/disattiva le collisioni soffitto da sopra e da sotto su SoffittoVetro.
+            ImGui::Checkbox("Collisione soffitto vetro", &ceilingCollisionEnabled_);
             // Reset della scena alla situazione iniziale di lancio
             if (ImGui::Button("Reset visita")) {
                 resetVisitRequested_ = true;

@@ -99,6 +99,38 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
                              ViewportManager& viewportManager, float dt) {
     // Alias locale allo stato interno del controller.
     InputState& input = state_;
+    // Attiva/disattiva le collisioni soffitto da sopra e da sotto sul soffitto in vetro (`SoffittoVetro`).
+    for (std::size_t i = 0; i < scene.objectCount(); ++i) {
+        // Individua l'oggetto `SoffittoVetro` nella scena.
+        if (scene.object(i).name == "SoffittoVetro") {
+            // Sincronizza il flag `collidable` con la spunta GUI (impedisce attraversamento sia da sotto che da sopra).
+            scene.object(i).collidable = gui.ceilingCollisionEnabled();
+            break;
+        }
+    }
+    // Helper condiviso per applicare collisioni sfera-AABB (incluse collisioni soffitto da sopra e da sotto) e pavimento (y >= 0.55).
+    auto clampAndCollide = [&](glm::vec3& pos) {
+        // Se le collisioni sono disattivate da GUI, lascia la posizione invariata.
+        if (!gui.collisionsEnabled()) return;
+        // Respinge la sfera-camera (raggio 0.45) fuori da tutti gli AABB collidibili (2 iterazioni).
+        Scene::resolveSphereCollision(pos, 0.45f, scene.collidableAABBs());
+        // Impedisce alla camera di scendere sotto il pavimento del museo.
+        if (pos.y < 0.55f) pos.y = 0.55f;
+    };
+    // Applica uno spostamento `delta` alla camera risolvendo prima le eventuali collisioni.
+    auto applyResolvedDelta = [&](glm::vec3 delta) {
+        if (gui.collisionsEnabled()) {
+            // Calcola la posizione candidata dopo lo spostamento desiderato.
+            glm::vec3 candidate = camera.position + delta;
+            // Corregge `candidate` contro ostacoli, pavimento e soffitto opzionale.
+            clampAndCollide(candidate);
+            // Ricava il solo delta valido dopo la risoluzione delle collisioni.
+            delta = candidate - camera.position;
+        }
+        // Sposta effettivamente la camera (aggiornando posizione e target) col delta valido.
+        camera.applyResolvedMove(delta);
+    };
+
     // === ESC: esce da Free Look / annulla drag G / disattiva G / chiude l'app ===
     // Legge lo stato corrente del tasto ESC.
     const bool escapePressed = glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS;
@@ -175,16 +207,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vertical += step;
         if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vertical -= step;
         // Calcola lo spostamento desiderato e risolve le collisioni sfera-AABB se abilitate.
-        // COLLISIONI
-        glm::vec3 delta = camera.freeLookMoveDelta(forward, right, vertical);
-        if (gui.collisionsEnabled()) {
-            glm::vec3 candidate = camera.position + delta;
-            Scene::resolveSphereCollision(candidate, 0.45f, scene.collidableAABBs());
-            if (candidate.y < 0.55f) candidate.y = 0.55f;
-            delta = candidate - camera.position;
-        }
-        
-        camera.applyResolvedMove(delta);
+        applyResolvedDelta(camera.freeLookMoveDelta(forward, right, vertical));
         // F5 esce dal Free Look e attiva le quattro viste.
         const bool f5 = glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS;
         if (f5 && !input.previousF5) {
@@ -272,10 +295,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) camera.orbit(dt, 0);
         if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) camera.orbit(0, dt);
         if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) camera.orbit(0, -dt);
-        if (hadOrbit && gui.collisionsEnabled()) {
-            Scene::resolveSphereCollision(camera.position, 0.45f, scene.collidableAABBs());
-            if (camera.position.y < 0.55f) camera.position.y = 0.55f;
-        }
+        if (hadOrbit) clampAndCollide(camera.position);
         float fwd = 0.0f, rgt = 0.0f, vrt = 0.0f;
         if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) fwd += 5.0f * dt;
         if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) fwd -= 5.0f * dt;
@@ -284,14 +304,7 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vrt += 5.0f * dt;
         if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vrt -= 5.0f * dt;
         if (fwd != 0.0f || rgt != 0.0f || vrt != 0.0f) {
-            glm::vec3 delta = camera.localMoveDelta(fwd, rgt, vrt);
-            if (gui.collisionsEnabled()) {
-                glm::vec3 candidate = camera.position + delta;
-                Scene::resolveSphereCollision(candidate, 0.45f, scene.collidableAABBs());
-                if (candidate.y < 0.55f) candidate.y = 0.55f;
-                delta = candidate - camera.position;
-            }
-            camera.applyResolvedMove(delta);
+            applyResolvedDelta(camera.localMoveDelta(fwd, rgt, vrt));
         }
         }
 

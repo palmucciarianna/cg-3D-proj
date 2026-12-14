@@ -126,6 +126,8 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
             shader_.setVec3("uSpecularColor", m.specularColor);
             // Invia l'esponente di lucentezza (shininess) per i riflessi speculari.
             shader_.setFloat("uShininess", m.shininess);
+            // Invia l'opacità del materiale (1.0 = opaco, < 1.0 = vetro semitrasparente).
+            shader_.setFloat("uOpacity", m.opacity);
             // Abilita o disabilita il calcolo dell'illuminazione nello shader.
             shader_.setInt("uLighting", m.lighting ? 1 : 0);
             // Seleziona la modalità di shading (0 = Flat, 1 = Gouraud, 2 = Phong).
@@ -142,12 +144,29 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
             // Se la texture è attiva la collega alla unit 0, altrimenti associa la texture 1x1 bianca di fallback.
             if (textured) m.diffuseTexture->bind(0);
             else { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, fallbackTexture_); }
+            // Verifica se la parte ha alpha < 1 (es. SoffittoVetro semitrasparente).
+            const bool transparent = (m.opacity < 0.999f);
+            if (transparent) {
+                // Attiva l'alpha blending standard (src*alpha + dst*(1-alpha)).
+                glEnable(GL_BLEND);
+                // Imposta la funzione di blending per la trasparenza.
+                glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                // Disabilita la scrittura nello Z-buffer per non occludere oggetti dietro al vetro.
+                glDepthMask(GL_FALSE);
+            }
             // Se è una parte OBJ selezionata, passa temporaneamente in modalità wireframe.
             if (objWireframe) glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
             // Esegue la draw call della geometria associata alla parte.
             scene.geometry(part.geometryIndex).draw();
             // Ripristina il riempimento pieno dopo aver disegnato la parte OBJ in wireframe.
             if (objWireframe) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+            // Ripristina stato standard di depth mask e blending dopo la parte trasparente.
+            if (transparent) {
+                // Riabilita la scrittura nello Z-buffer per gli oggetti successivi.
+                glDepthMask(GL_TRUE);
+                // Disattiva il blending per tornare al rendering opaco.
+                glDisable(GL_BLEND);
+            }
 
             // Secondo passaggio: contorno wireframe della SOLA parte selezionata.
             // Il materiale della parte resta invariato e immediatamente modificabile.

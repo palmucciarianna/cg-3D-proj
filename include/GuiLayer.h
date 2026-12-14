@@ -68,6 +68,8 @@ public:
     bool navigationMode() const { return navigationMode_; }
     // Restituisce true se il controllo collisioni camera-AABB è attivo.
     bool collisionsEnabled() const { return collisionsEnabled_; }
+    // Restituisce true se sono attive le collisioni soffitto da sopra e da sotto su SoffittoVetro.
+    bool ceilingCollisionEnabled() const { return ceilingCollisionEnabled_; }
     // RESET della scena a quella iniziale
     // Consuma l'eventuale richiesta di ripristino della visita iniziale dalla GUI.
     bool consumeResetVisit() {
@@ -121,6 +123,7 @@ private:
     glm::vec4 background_{0.12f,0.16f,0.22f,1.0f}; // Colore di clear dello sfondo (RGBA normalizzato).
     bool wireframe_=false, showAnchor_=true, showCubemap_=true, navigationMode_=false; // Flag di visualizzazione e navigazione.
     bool collisionsEnabled_=true;             // Se true, impedisce alla camera di attraversare gli Object collidibili.
+    bool ceilingCollisionEnabled_=false;      // Se true, limita la salita al soffitto (y <= 5.5); false = soffitto aperto/attraversabile.
     bool resetVisitRequested_=false;          // Flag impostato dal pulsante "Reset visita" e consumato in main.cpp.
     bool resetSceneRequested_=false;          // Flag impostato dal pulsante "Ripristina scena" e consumato in main.cpp.
     int selected_=-1;                         // Indice dell'Object selezionato nella scena (-1 = nessuno).

@@ -162,8 +162,19 @@ void MuseoBuilder::build(
         }
     };
 
+    // Helper condiviso: crea un piedistallo con addPedestal() e vi posiziona sopra il modello .obj.
+    auto placeOnPedestal = [&](const std::string& pedName, float x, float z,
+                               float hw, float height, float hd,
+                               const std::string& objPath, float yOff,
+                               float rotY, float scale) {
+        // Crea il piedistallo alle coordinate (x, z) e ottiene la sua altezza superiore `h`.
+        const float h = addPedestal(pedName, x, z, hw, height, hd);
+        // Carica e posiziona il modello .obj esattamente sopra il piano del piedistallo (`h + yOff`).
+        placeObj(objPath, glm::vec3(x, h + yOff, z), rotY, scale, true);
+    };
+
     // ========================================================================
-    // 1. STRUTTURA DI FONDO DEL MUSEO (Pavimento con Tiling + Muri + Porta + Lucernario)
+    // 1. STRUTTURA DI FONDO DEL MUSEO (Pavimento con Tiling + Muri + Porta)
     // ========================================================================
     // Terreno/piazzale esterno esteso fino all'orizzonte (sotto il museo a y = -0.02, niente z-fighting).
     addBox("TerrenoEsterno", glm::vec3(0.0f, -0.07f, 0.0f), glm::vec3(120.0f, 0.05f, 120.0f),
@@ -182,9 +193,6 @@ void MuseoBuilder::build(
     addBox("PareteOvest", glm::vec3(-24.0f, 3.0f,   0.0f), glm::vec3(0.3f,  3.0f, 12.0f), glm::vec3(0.95f), texBrick, glm::vec2(6.0f,  3.0f), true);
     addBox("PareteEst",   glm::vec3( 24.0f, 3.0f,   0.0f), glm::vec3(0.3f,  3.0f, 12.0f), glm::vec3(0.95f), texBrick, glm::vec2(6.0f,  3.0f), true);
 
-    addBox("SoffittoNord", glm::vec3(  0.0f, 6.1f, -9.5f), glm::vec3(24.0f, 0.15f, 2.5f), glm::vec3(0.30f, 0.30f, 0.33f), nullptr, glm::vec2(1.0f), false);
-    addBox("SoffittoSud",  glm::vec3(  0.0f, 6.1f,  9.5f), glm::vec3(24.0f, 0.15f, 2.5f), glm::vec3(0.30f, 0.30f, 0.33f), nullptr, glm::vec2(1.0f), false);
-
     // ========================================================================
     // 2. MURI DIVISORI TEMPORANEI TRA LE 3 SALE (bassi, facilmente rimovibili)
     // ========================================================================
@@ -201,22 +209,10 @@ void MuseoBuilder::build(
     placeObj("models/sketchfab/side_chair/side_chair.obj", glm::vec3(-20.5f, 0.50f, 10.2f), 180.0f, 0.55f, true);
     placeObj("models/polypizza/cardboard_boxes/polypizza_zt2wlyypml.obj", glm::vec3(-22.5f, 0.50f, 9.5f), 25.0f, 0.65f, true);
 
-    {
-        const float h = addPedestal("Piedistallo_Triceratopo", -19.0f, -4.5f, 0.95f, 1.0f, 0.95f);
-        placeObj("models/smithsonian/triceratops/Triceratops_horridus_Marsh_1889-150k.obj", glm::vec3(-19.0f, h + 0.75f, -4.5f), 30.0f, 0.95f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Raptor", -13.0f, -4.5f, 0.85f, 1.0f, 0.85f);
-        placeObj("models/base/raptor_01/raptor_01.obj", glm::vec3(-13.0f, h + 0.75f, -4.5f), -30.0f, 0.95f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Granchio", -19.0f, 4.2f, 0.70f, 1.05f, 0.70f);
-        placeObj("models/smithsonian/potamon/Potamon_-Acanthothelphusa-_niloticum-150k.obj", glm::vec3(-19.0f, h + 0.45f, 4.2f), 15.0f, 0.65f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Madrepora", -13.0f, 4.2f, 0.70f, 1.05f, 0.70f);
-        placeObj("models/smithsonian/madrepora_turgida/madrepora_turgida-150k.obj", glm::vec3(-13.0f, h + 0.55f, 4.2f), -20.0f, 0.70f, true);
-    }
+    placeOnPedestal("Piedistallo_Triceratopo", -19.0f, -4.5f, 0.95f, 1.00f, 0.95f, "models/smithsonian/triceratops/Triceratops_horridus_Marsh_1889-150k.obj", 0.75f,  30.0f, 0.95f);
+    placeOnPedestal("Piedistallo_Raptor",      -13.0f, -4.5f, 0.85f, 1.00f, 0.85f, "models/base/raptor_01/raptor_01.obj",                                       0.75f, -30.0f, 0.95f);
+    placeOnPedestal("Piedistallo_Granchio",    -19.0f,  4.2f, 0.70f, 1.05f, 0.70f, "models/smithsonian/potamon/Potamon_-Acanthothelphusa-_niloticum-150k.obj",   0.45f,  15.0f, 0.65f);
+    placeOnPedestal("Piedistallo_Madrepora",   -13.0f,  4.2f, 0.70f, 1.05f, 0.70f, "models/smithsonian/madrepora_turgida/madrepora_turgida-150k.obj",           0.55f, -20.0f, 0.70f);
 
     addPainting("Quadro_Mare",     glm::vec3(-16.0f, 2.8f, -11.65f),  0.0f, 3.2f, 2.2f, "textures/texture_mare.jpg");
     addPainting("Quadro_Bandiera", glm::vec3(-23.65f, 2.8f,  0.0f),  90.0f, 2.6f, 1.8f, "textures/bandiera_italiana.jpg");
@@ -224,31 +220,13 @@ void MuseoBuilder::build(
     // ========================================================================
     // 4. SALA 2 (CENTRO, x in [-8, +8]) - RITRATTI STORICI & ARTE ORIENTALE
     // ========================================================================
-    {
-        const float h = addPedestal("Piedistallo_HelenKeller", -4.5f, -7.8f, 0.70f, 1.15f, 0.70f);
-        placeObj("models/smithsonian/helen_keller/HK_NPG_75_16-150k.obj", glm::vec3(-4.5f, h + 0.70f, -7.8f), 0.0f, 0.75f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Capitello", 0.0f, -7.8f, 0.70f, 1.05f, 0.70f);
-        placeObj("models/sketchfab/auzon_chapiteau_1/auzon_chapiteau_1.obj", glm::vec3(0.0f, h + 0.65f, -7.8f), 0.0f, 0.70f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Lincoln", 4.5f, -7.8f, 0.70f, 1.15f, 0.70f);
-        placeObj("models/smithsonian/abraham_lincoln/abraham-lincoln-mills-life-mask-150k.obj", glm::vec3(4.5f, h + 0.70f, -7.8f), 0.0f, 0.75f, true);
-    }
+    placeOnPedestal("Piedistallo_HelenKeller", -4.5f, -7.8f, 0.70f, 1.15f, 0.70f, "models/smithsonian/helen_keller/HK_NPG_75_16-150k.obj",                 0.70f,   0.0f, 0.75f);
+    placeOnPedestal("Piedistallo_Capitello",    0.0f, -7.8f, 0.70f, 1.05f, 0.70f, "models/sketchfab/auzon_chapiteau_1/auzon_chapiteau_1.obj",              0.65f,   0.0f, 0.70f);
+    placeOnPedestal("Piedistallo_Lincoln",      4.5f, -7.8f, 0.70f, 1.15f, 0.70f, "models/smithsonian/abraham_lincoln/abraham-lincoln-mills-life-mask-150k.obj", 0.70f, 0.0f, 0.75f);
 
-    {
-        const float h = addPedestal("Piedistallo_Buddha", -4.5f, 7.8f, 0.75f, 1.10f, 0.75f);
-        placeObj("models/smithsonian/cosmic_buddha/cosmic-buddha-laser-scan-150k.obj", glm::vec3(-4.5f, h + 0.85f, 7.8f), 180.0f, 0.90f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_ElefanteZun", 0.0f, 7.8f, 0.75f, 1.10f, 0.75f);
-        placeObj("models/smithsonian/elephant_zun/elephant_zun-150k.obj", glm::vec3(0.0f, h + 0.60f, 7.8f), 180.0f, 0.75f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Vaso", 4.5f, 7.8f, 0.70f, 1.10f, 0.70f);
-        placeObj("models/smithsonian/f1980_194/f1980_194-150k.obj", glm::vec3(4.5f, h + 0.75f, 7.8f), 180.0f, 0.80f, true);
-    }
+    placeOnPedestal("Piedistallo_Buddha",      -4.5f,  7.8f, 0.75f, 1.10f, 0.75f, "models/smithsonian/cosmic_buddha/cosmic-buddha-laser-scan-150k.obj",   0.85f, 180.0f, 0.90f);
+    placeOnPedestal("Piedistallo_ElefanteZun",  0.0f,  7.8f, 0.75f, 1.10f, 0.75f, "models/smithsonian/elephant_zun/elephant_zun-150k.obj",                 0.60f, 180.0f, 0.75f);
+    placeOnPedestal("Piedistallo_Vaso",         4.5f,  7.8f, 0.70f, 1.10f, 0.70f, "models/smithsonian/f1980_194/f1980_194-150k.obj",                       0.75f, 180.0f, 0.80f);
 
     addBox("PanchinaSala2", glm::vec3(0.0f, 0.25f, 0.0f), glm::vec3(1.6f, 0.25f, 0.55f),
            glm::vec3(0.45f, 0.28f, 0.14f), nullptr, glm::vec2(1.0f), true, false);
@@ -258,26 +236,11 @@ void MuseoBuilder::build(
     // ========================================================================
     // 5. SALA 3 (EST, x in [+8, +24]) - ARTE MODERNA & SCULTURE PROCEDURALI
     // ========================================================================
-    {
-        const float h = addPedestal("Piedistallo_Hug", 12.0f, -7.8f, 0.75f, 1.05f, 0.75f);
-        placeObj("models/sketchfab/hug-sculpture-photoscan/hug.obj", glm::vec3(12.0f, h + 0.75f, -7.8f), 0.0f, 0.80f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Figure8", 19.5f, -7.8f, 0.75f, 1.05f, 0.75f);
-        placeObj("models/sketchfab/figure_8_sculpture/figure_8_sculpture.obj", glm::vec3(19.5f, h + 0.75f, -7.8f), -25.0f, 0.80f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Abstract", 12.0f, 7.8f, 0.75f, 1.05f, 0.75f);
-        placeObj("models/sketchfab/abstract_sculpture/abstract_sculpture.obj", glm::vec3(12.0f, h + 0.75f, 7.8f), 180.0f, 0.80f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_Mandelbox", 19.5f, 7.8f, 0.75f, 1.05f, 0.75f);
-        placeObj("models/sketchfab/mandelbox_core_1_3__procedural_3d_fractal/mandelbox_core_1_3__procedural_3d_fractal.obj", glm::vec3(19.5f, h + 0.75f, 7.8f), 145.0f, 0.80f, true);
-    }
-    {
-        const float h = addPedestal("Piedistallo_SpiralCube", 21.5f, 0.0f, 0.75f, 1.05f, 0.75f);
-        placeObj("models/sketchfab/coffetable-sculpture/SpiralCube_2b.obj", glm::vec3(21.5f, h + 0.70f, 0.0f), -90.0f, 0.75f, true);
-    }
+    placeOnPedestal("Piedistallo_Hug",        12.0f, -7.8f, 0.75f, 1.05f, 0.75f, "models/sketchfab/hug-sculpture-photoscan/hug.obj",                                                 0.75f,   0.0f, 0.80f);
+    placeOnPedestal("Piedistallo_Figure8",    19.5f, -7.8f, 0.75f, 1.05f, 0.75f, "models/sketchfab/figure_8_sculpture/figure_8_sculpture.obj",                                       0.75f, -25.0f, 0.80f);
+    placeOnPedestal("Piedistallo_Abstract",   12.0f,  7.8f, 0.75f, 1.05f, 0.75f, "models/sketchfab/abstract_sculpture/abstract_sculpture.obj",                                       0.75f, 180.0f, 0.80f);
+    placeOnPedestal("Piedistallo_Mandelbox",  19.5f,  7.8f, 0.75f, 1.05f, 0.75f, "models/sketchfab/mandelbox_core_1_3__procedural_3d_fractal/mandelbox_core_1_3__procedural_3d_fractal.obj", 0.75f, 145.0f, 0.80f);
+    placeOnPedestal("Piedistallo_SpiralCube", 21.5f,  0.0f, 0.75f, 1.05f, 0.75f, "models/sketchfab/coffetable-sculpture/SpiralCube_2b.obj",                                          0.70f, -90.0f, 0.75f);
 
     // 4 sculture procedurali su piedistallo al centro della Sala 3 (via ScultureMuseo).
     {
@@ -299,4 +262,22 @@ void MuseoBuilder::build(
 
     addPainting("Quadro_Topolino", glm::vec3( 16.0f, 2.8f, -11.65f),   0.0f, 2.4f, 2.4f, "textures/topolino.jpg");
     addPainting("Quadro_Steve",    glm::vec3( 23.65f, 2.8f,  0.0f),  -90.0f, 2.4f, 2.4f, "textures/steve.jpg");
+
+    // Lampione / lampioncino CC0 posizionato in corrispondenza della Luce 2 (10.0, 5.5, 0.0).
+    placeObj("models/vari/street_lamp/street_lamp.obj", glm::vec3(10.0f, 2.75f, 0.0f), 0.0f, 2.75f, true);
+
+    // === SOFFITTO IN VETRO SEMITRASPARE A MATTONELLE ===
+    // Carica la texture procedurale a riquadri di vetro (bordi scuri + pannello azzurro).
+    const auto texGlass = tryTex("textures/vetro_mattonelle.png");
+    // Crea il piano superiore trasparente a y = 6.02 (disegnato per ultimo per il blending alpha sopra gli oggetti opachi).
+    const std::size_t glassId = addBox("SoffittoVetro", glm::vec3(0.0f, 6.02f, 0.0f), glm::vec3(24.0f, 0.03f, 12.0f),
+                                       glm::vec3(0.85f, 0.94f, 1.0f), texGlass ? texGlass : texFloor, glm::vec2(24.0f, 12.0f), false);
+    // Recupera il materiale del soffitto per configurare trasparenza e riflessi speculari da vetro.
+    auto& glassMat = scene.object(glassId).instances[0].material;
+    // Imposta l'opacità al 34% così la vetrata resta semitrasparente lasciando vedere la Skybox.
+    glassMat.opacity = 0.34f;
+    // Riflesso speculare molto alto per simulare la superficie lucida del vetro.
+    glassMat.specularColor = glm::vec3(0.95f);
+    // Esponente shininess alto per riflessi netti sul vetro.
+    glassMat.shininess = 96.0f;
 }

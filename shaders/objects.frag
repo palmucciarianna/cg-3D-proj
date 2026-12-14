@@ -31,7 +31,7 @@ in vec3 vGouraudSpecular;
 in vec3 vGouraudColor;
 
 
-// Colore finale del frammento.
+// Colore finale del frammento. Soffitto
 out vec4 FragColor;
 
 
@@ -45,6 +45,8 @@ uniform int uUseUniformColor;
 uniform vec3 uDiffuseColor;
 uniform vec3 uSpecularColor;
 uniform float uShininess;
+// Opacità del materiale (1.0 = opaco, < 1.0 = semitrasparente es. SoffittoVetro).
+uniform float uOpacity;
 
 
 // ============================================================
@@ -254,6 +256,7 @@ void main()
         base.rgb * lightFactor +
         specularColor;
 
-    FragColor = vec4(finalColor, base.a);
+    // Moltiplica l'alpha base per uOpacity per rendere semitrasparente il soffitto in vetro.
+    FragColor = vec4(finalColor, base.a * uOpacity);
 }
 

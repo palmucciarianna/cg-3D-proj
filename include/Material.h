@@ -42,6 +42,8 @@ struct Material {
     glm::vec2 uvTiling{1.0f, 1.0f};
     // Flag per abilitare o disabilitare il calcolo dell'illuminazione (se false usa solo il colore base).
     bool lighting=true; // Illuminazione abilitata per primitive e OBJ.
+    // Opacità del materiale (1.0 = opaco, < 1.0 = semitrasparente come il vetro).
+    float opacity=1.0f;
     // Seleziona il modello di shading nello shader:
     // 0 = Flat (normale di faccia), 1 = Gouraud (luce ai vertici),
     // 2 = Phong (luce per frammento con normali interpolate).

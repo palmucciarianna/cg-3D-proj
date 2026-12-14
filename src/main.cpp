@@ -138,9 +138,9 @@ int main() {
         camera.target = initialCamTarget;
         camera.fovDegrees = initialCamFov;
         
-        // Posiziona le due sorgenti luminose puntiformi nello spazio world (Luce 2 dentro Sfera in Gabbia!).
+        // Posiziona le due sorgenti luminose puntiformi alla stessa altezza (y = 5.5) così sono subito visibili.
         const glm::vec3 initialLight1(-4.0f, 5.5f, 0.0f);
-        const glm::vec3 initialLight2(17.5f, 1.95f, 2.5f);
+        const glm::vec3 initialLight2(10.0f, 5.5f, 0.0f);
         renderer.setLightPosition(initialLight1);
         renderer.setLightPosition2(initialLight2);
         
