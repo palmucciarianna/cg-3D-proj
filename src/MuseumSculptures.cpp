@@ -1,55 +1,55 @@
 // modificato per progetto
 // ============================================================================
-// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: ScultureMuseo.cpp
+// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: MuseumSculptures.cpp
 // ----------------------------------------------------------------------------
 // 1. A COSA SERVE:
 //    - Costruisce 5 sculture procedurali composte assemblando primitive base
 //      (sfere, coni, cubi, cilindri, tori) con trasformazioni TRS locali.
 // 2. A CHI È COLLEGATA:
-//    - Opera su Scene::addObject() e Scene::addPart(); chiamata da MuseoBuilder.
+//    - Opera su Scene::addObject() e Scene::addPart(); chiamata da MuseumBuilder.
 // 3. FORMULE & PRINCIPI CG CHIAVE:
 //    - Trasformazioni gerarchiche per parte (setTRS), shadingMode mirato
 //      (es. Flat shading sul MonoliteCubista) e shininess elevata per speculare.
 // ============================================================================
-#include "ScultureMuseo.h"
+#include "MuseumSculptures.h"
 #include "Scene.h"
 
 #include <cmath>
 #include <string>
 
-std::size_t ScultureMuseo::creaBalloonDog(Scene& scene, std::size_t sphereGeometry) {
-    const std::size_t dogId = scene.addObject("BalloonDog");
+// std::size_t MuseumSculptures::creaBalloonDog(Scene& scene, std::size_t sphereGeometry) {
+//     const std::size_t dogId = scene.addObject("BalloonDog");
 
-    auto addBalloonPart = [&](const char* name,
-                              glm::vec3 pos, glm::vec3 rot, glm::vec3 scale) {
-        const std::size_t partId = scene.addPart(dogId, sphereGeometry, name);
-        auto& p = scene.object(dogId).instances[partId];
-        p.setTRS(pos, rot, scale);
-        p.useUniformColor = true;
-        p.color = glm::vec3(0.92f, 0.12f, 0.55f);
-        p.material.lighting = true;
-        p.material.shadingMode = 2;
-        p.material.specularColor = glm::vec3(1.0f);
-        p.material.shininess = 128.0f;
-    };
+//     auto addBalloonPart = [&](const char* name,
+//                               glm::vec3 pos, glm::vec3 rot, glm::vec3 scale) {
+//         const std::size_t partId = scene.addPart(dogId, sphereGeometry, name);
+//         auto& p = scene.object(dogId).instances[partId];
+//         p.setTRS(pos, rot, scale);
+//         p.useUniformColor = true;
+//         p.color = glm::vec3(0.92f, 0.12f, 0.55f);
+//         p.material.lighting = true;
+//         p.material.shadingMode = 2;
+//         p.material.specularColor = glm::vec3(1.0f);
+//         p.material.shininess = 128.0f;
+//     };
 
-    addBalloonPart("Corpo",       { 0.00f, 0.78f,  0.00f}, {  0, 0,   0}, {0.62f, 0.21f, 0.21f});
-    addBalloonPart("Collo",       { 0.52f, 1.18f,  0.00f}, {  0, 0,  -8}, {0.19f, 0.42f, 0.19f});
-    addBalloonPart("Muso",        { 0.76f, 1.50f,  0.00f}, {  0, 0, -10}, {0.36f, 0.20f, 0.20f});
-    addBalloonPart("Naso",        { 1.12f, 1.46f,  0.00f}, {  0, 0,   0}, {0.06f, 0.06f, 0.06f});
-    addBalloonPart("OrecchioDx",  { 0.48f, 1.86f,  0.14f}, { 12, 0,  10}, {0.15f, 0.38f, 0.15f});
-    addBalloonPart("OrecchioSx",  { 0.48f, 1.86f, -0.14f}, {-12, 0,  10}, {0.15f, 0.38f, 0.15f});
-    addBalloonPart("ZampaAntDx",  { 0.46f, 0.40f,  0.15f}, { 10, 0, -10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaAntSx",  { 0.46f, 0.40f, -0.15f}, {-10, 0, -10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaPostDx", {-0.46f, 0.40f,  0.15f}, { 10, 0,  10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("ZampaPostSx", {-0.46f, 0.40f, -0.15f}, {-10, 0,  10}, {0.17f, 0.42f, 0.17f});
-    addBalloonPart("Coda",        {-0.60f, 1.12f,  0.00f}, {  0, 0,  18}, {0.12f, 0.34f, 0.12f});
-    addBalloonPart("Codino",      {-0.72f, 1.46f,  0.00f}, {  0, 0,   0}, {0.05f, 0.05f, 0.05f});
+//     addBalloonPart("Corpo",       { 0.00f, 0.78f,  0.00f}, {  0, 0,   0}, {0.62f, 0.21f, 0.21f});
+//     addBalloonPart("Collo",       { 0.52f, 1.18f,  0.00f}, {  0, 0,  -8}, {0.19f, 0.42f, 0.19f});
+//     addBalloonPart("Muso",        { 0.76f, 1.50f,  0.00f}, {  0, 0, -10}, {0.36f, 0.20f, 0.20f});
+//     addBalloonPart("Naso",        { 1.12f, 1.46f,  0.00f}, {  0, 0,   0}, {0.06f, 0.06f, 0.06f});
+//     addBalloonPart("OrecchioDx",  { 0.48f, 1.86f,  0.14f}, { 12, 0,  10}, {0.15f, 0.38f, 0.15f});
+//     addBalloonPart("OrecchioSx",  { 0.48f, 1.86f, -0.14f}, {-12, 0,  10}, {0.15f, 0.38f, 0.15f});
+//     addBalloonPart("ZampaAntDx",  { 0.46f, 0.40f,  0.15f}, { 10, 0, -10}, {0.17f, 0.42f, 0.17f});
+//     addBalloonPart("ZampaAntSx",  { 0.46f, 0.40f, -0.15f}, {-10, 0, -10}, {0.17f, 0.42f, 0.17f});
+//     addBalloonPart("ZampaPostDx", {-0.46f, 0.40f,  0.15f}, { 10, 0,  10}, {0.17f, 0.42f, 0.17f});
+//     addBalloonPart("ZampaPostSx", {-0.46f, 0.40f, -0.15f}, {-10, 0,  10}, {0.17f, 0.42f, 0.17f});
+//     addBalloonPart("Coda",        {-0.60f, 1.12f,  0.00f}, {  0, 0,  18}, {0.12f, 0.34f, 0.12f});
+//     addBalloonPart("Codino",      {-0.72f, 1.46f,  0.00f}, {  0, 0,   0}, {0.05f, 0.05f, 0.05f});
 
-    return dogId;
-}
+//     return dogId;
+// }
 
-std::size_t ScultureMuseo::creaConiInEquilibrio(Scene& scene, std::size_t coneGeometry, const glm::vec3& basePos) {
+std::size_t MuseumSculptures::creaConiInEquilibrio(Scene& scene, std::size_t coneGeometry, const glm::vec3& basePos) {
     const std::size_t sid = scene.addObject("Scultura_ConiInEquilibrio");
     Object& sobj = scene.object(sid);
     sobj.collidable = true;
@@ -73,7 +73,7 @@ std::size_t ScultureMuseo::creaConiInEquilibrio(Scene& scene, std::size_t coneGe
     return sid;
 }
 
-std::size_t ScultureMuseo::creaTotemCubi(Scene& scene, const std::array<std::size_t, 7>& geometryIds, const glm::vec3& basePos) {
+std::size_t MuseumSculptures::creaTotemCubi(Scene& scene, const std::array<std::size_t, 7>& geometryIds, const glm::vec3& basePos) {
     const std::size_t sid = scene.addObject("Scultura_TotemCubi");
     Object& sobj = scene.object(sid);
     sobj.collidable = true;
@@ -89,15 +89,15 @@ std::size_t ScultureMuseo::creaTotemCubi(Scene& scene, const std::array<std::siz
         inst.material.shadingMode = 2;
     };
 
-    addPart(geometryIds[4], "GiuntoBase",    glm::vec3(0.0f, 0.12f, 0.0f), glm::vec3(90.0f, 0.0f, 0.0f), glm::vec3(0.28f, 0.28f, 0.22f), glm::vec3(0.82f, 0.80f, 0.76f));
+    addPart(geometryIds[4], "GiuntoBase", glm::vec3(0.0f, 0.12f, 0.0f), glm::vec3(90.0f, 0.0f, 0.0f), glm::vec3(0.28f, 0.28f, 0.22f), glm::vec3(0.82f, 0.80f, 0.76f));
     addPart(geometryIds[0], "CuboInferiore", glm::vec3(0.0f, 0.62f, 0.0f), glm::vec3(35.0f, 25.0f, 45.0f), glm::vec3(0.32f), glm::vec3(0.55f, 0.28f, 0.14f));
-    addPart(geometryIds[3], "GiuntoCentro",  glm::vec3(0.0f, 1.15f, 0.0f), glm::vec3(0.0f), glm::vec3(0.16f), glm::vec3(0.82f, 0.80f, 0.76f));
+    addPart(geometryIds[3], "GiuntoCentro", glm::vec3(0.0f, 1.15f, 0.0f), glm::vec3(0.0f), glm::vec3(0.16f), glm::vec3(0.82f, 0.80f, 0.76f));
     addPart(geometryIds[0], "CuboSuperiore", glm::vec3(0.0f, 1.68f, 0.0f), glm::vec3(-30.0f, 40.0f, 45.0f), glm::vec3(0.28f), glm::vec3(0.62f, 0.34f, 0.18f));
     sobj.setTRS(basePos);
     return sid;
 }
 
-std::size_t ScultureMuseo::creaMonoliteCubista(Scene& scene, std::size_t cubeGeometry, const glm::vec3& basePos) {
+std::size_t MuseumSculptures::creaMonoliteCubista(Scene& scene, std::size_t cubeGeometry, const glm::vec3& basePos) {
     const std::size_t sid = scene.addObject("Scultura_MonoliteCubista");
     Object& sobj = scene.object(sid);
     sobj.collidable = true;
@@ -122,7 +122,7 @@ std::size_t ScultureMuseo::creaMonoliteCubista(Scene& scene, std::size_t cubeGeo
     return sid;
 }
 
-std::size_t ScultureMuseo::creaSferaInGabbia(Scene& scene, const std::array<std::size_t, 7>& geometryIds, const glm::vec3& basePos) {
+std::size_t MuseumSculptures::creaSferaInGabbia(Scene& scene, const std::array<std::size_t, 7>& geometryIds, const glm::vec3& basePos) {
     const std::size_t sid = scene.addObject("Scultura_SferaInGabbia");
     Object& sobj = scene.object(sid);
     sobj.collidable = true;

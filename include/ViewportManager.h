@@ -62,12 +62,10 @@ class ViewportManager {
 public:
     // Restituisce true se è attiva la modalità a 4 viste (F5).
     bool fourViews() const { return fourViews_; }
-
     // F5: passa fra vista singola e quattro viste.
     // Quando attiviamo le quattro viste, misuriamo la scena (bounding box).
     // La camera principale non viene cambiata.
     void toggleFourViews(const Scene& scene);
-
     // In modalita' F5 la prospettiva ha una camera propria, modificabile.
     // Orbita la camera prospettica dedicata alla modalità 4 viste.
     void orbitPerspective(float horizontal, float vertical);

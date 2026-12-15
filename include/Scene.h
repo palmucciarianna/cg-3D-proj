@@ -67,6 +67,7 @@ struct Transform {
     }
 
     // Imposta posizione, rotazione e scala in un solo colpo e aggiorna la matrice.
+    // Setup iniziale della matrice per TRS
     void setTRS(const glm::vec3& p,
                 const glm::vec3& r = glm::vec3(0.0f),
                 const glm::vec3& s = glm::vec3(1.0f)) {

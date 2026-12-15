@@ -1,9 +1,9 @@
 // modificato per progetto
 // ============================================================================
-// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: MuseoBuilder.h
+// GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: MuseumBuilder.h
 // ----------------------------------------------------------------------------
 // 1. A COSA SERVE:
-//    - Dichiara MuseoBuilder::build() per generare l'intero allestimento del
+//    - Dichiara MuseumBuilder::build() per generare l'intero allestimento del
 //      Museo 3D (pavimento infinito, 3 sale, porta, divisori, piedistalli,
 //      quadri con cornice, modelli .obj e sculture procedurali).
 // 2. A CHI È COLLEGATA:
@@ -23,7 +23,7 @@ class TextureLibrary;
 
 // Costruisce l'intero allestimento del Museo 3D (3 sale, porta, divisori temporanei,
 // pavimento con tiling, quadri con cornici, piedistalli, modelli OBJ e sculture procedurali).
-class MuseoBuilder {
+class MuseumBuilder {
 public:
     static void build(
         Scene& scene,

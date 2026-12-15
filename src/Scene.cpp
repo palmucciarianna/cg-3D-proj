@@ -146,6 +146,7 @@ const Instance& Scene::instance(std::size_t flat) const {
 
 // ============================================================================
 // Calcolo della Matrice Model Mondiale (dato Object + Part)
+// World model matrix
 // ============================================================================
 glm::mat4 Scene::worldMatrix(std::size_t objectIndex, const Instance& part) const {
     // Recupera l'Object proprietario.
@@ -385,6 +386,7 @@ bool Scene::resolveSphereCollision(glm::vec3& center, float radius, const std::v
         for (const AABB& box : boxes) {
             // Punto dell'AABB più vicino al centro della sfera.
             const glm::vec3 closest = glm::clamp(center, box.min, box.max);
+            // Distanzad al quadrato rispetto al centro
             const glm::vec3 diff = center - closest;
             const float dist2 = glm::dot(diff, diff);
 

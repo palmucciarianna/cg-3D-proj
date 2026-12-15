@@ -18,7 +18,7 @@
 // ============================================================================
 
 #include "GeneraAmbiente.h"
-#include "MuseoBuilder.h"
+#include "MuseumBuilder.h"
 #include "Scene.h"
 
 #include <glm/glm.hpp>
@@ -174,5 +174,5 @@ void GeneraAmbiente::creaMuseo(
     TextureLibrary& textures,
     const std::array<std::size_t, 7>& geometryIds)
 {
-    MuseoBuilder::build(scene, textures, geometryIds);
+    MuseumBuilder::build(scene, textures, geometryIds);
 }

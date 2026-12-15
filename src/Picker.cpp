@@ -156,6 +156,8 @@ namespace {
 // Soglia quadratica di distanza in pixel entro cui due anchor sono considerati sovrapposti.
 constexpr float DISTANCE_EPSILON = 0.01f;
 
+// Valuta se l'anchor 3D `worldCenter` proiettato su schermo cade entro `pickRadiusPixels` dal click del mouse
+// e aggiorna l'indice migliore (`selectedIndex`) privilegiando la distanza in pixel e poi la profondità Z.
 void considerScreenAnchor(const glm::vec3& worldCenter, int instanceIndex,
                           float pickRadiusPixels,
                           const glm::mat4& viewProjection,
