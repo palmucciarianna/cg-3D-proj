@@ -150,8 +150,12 @@ int main() {
         //La classe InputController di interessa di gestire le interazioni con l'utente con la scena: Input da tastiera e mouse, Navigazione della camera, 
         //Selezione degli oggetti mediante picking, trascinamento degli oggetti, Riconoscimento degli oggetti sotto il cursore (hover)
 
+        // Porta la finestra in primo piano
         // Istanzia il controller che gestisce tutta l'interazione tastiera/mouse dell'utente.
-        InputController input;  
+        InputController input;
+        // Porta la finestra in primo piano appena completato il caricamento del museo.
+        glfwFocusWindow(window);
+        glfwRequestWindowAttention(window);
 
         //La classe ViewportManager si occupa della gestione delle quattro viewport del  progetto: Vista prospettica, Vista frontale, Vista laterale,  Vista dall'alto.
         // Istanzia il gestore delle viste (singola prospettica o griglia 4 viewport con F5).
@@ -181,12 +185,14 @@ int main() {
             // Avvia un nuovo frame ImGui e costruisce i pannelli dell'interfaccia utente.
             gui.beginFrame();
             gui.draw(renderer, input.moveMode(), input.moving());
+            // Ripristino del loop.
             // Se richiesto dall'utente tramite pulsante "Reset visita", ripristina la camera iniziale.
             if (gui.consumeResetVisit()) {
                 camera.position = initialCamPos;
                 camera.target = initialCamTarget;
                 camera.fovDegrees = initialCamFov;
             }
+            // Ripristino della scena.
             // Se richiesto dall'utente tramite pulsante "Ripristina scena", ripristina istantaneamente lo snapshot iniziale.
             if (gui.consumeResetScene()) {
                 scene.setObjects(initialObjects);

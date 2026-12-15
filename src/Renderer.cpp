@@ -78,6 +78,9 @@ void Renderer::draw(const Scene& scene, const Camera& camera, float aspect,
     shader_.setMatrix("uProjection", projection);
     // Invia la posizione dell'osservatore per il calcolo speculare (Blinn-Phong/Phong).
     shader_.setVec3("uCameraPosition", camera.position);
+    // Nebbia atmosferica all'orizzonte attiva in vista prospettica quando la Skybox è visibile.
+    shader_.setInt("uUseHorizonFog", (skyboxEnabled_ && !projectionOverride) ? 1 : 0);
+    shader_.setVec3("uHorizonColor", horizonColor_);
     // Invia la posizione della prima sorgente luminosa puntiforme.
     shader_.setVec3("uLightPosition", lightPosition_);
     // Invia la posizione della seconda sorgente luminosa puntiforme.

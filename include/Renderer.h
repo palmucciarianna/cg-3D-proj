@@ -55,8 +55,18 @@ public:
     void setSkyboxEnabled(bool value) { skyboxEnabled_ = value; }
     // Restituisce true se lo Skybox è attualmente abilitato.
     bool skyboxEnabled() const { return skyboxEnabled_; }
-    // Cambia a runtime la cartella della cubemap Skybox.
-    bool setSkyboxDirectory(const std::string& directory) { return skybox_.load(directory); }
+    // Cambia a runtime la cartella della cubemap Skybox e aggiorna il colore nebbia all'orizzonte.
+    bool setSkyboxDirectory(const std::string& directory) {
+        if (!skybox_.load(directory)) return false;
+        if (directory.find("industrial_sunset") != std::string::npos) {
+            horizonColor_ = glm::vec3(0.74f, 0.55f, 0.46f);
+        } else if (directory.find("kloofendal_43d_clear") != std::string::npos) {
+            horizonColor_ = glm::vec3(0.68f, 0.78f, 0.88f);
+        } else {
+            horizonColor_ = glm::vec3(0.56f, 0.48f, 0.68f);
+        }
+        return true;
+    }
     // Restituisce la cartella Skybox attualmente caricata.
     const std::string& skyboxDirectory() const { return skybox_.directory(); }
 
@@ -102,6 +112,8 @@ private:
     bool showLightMarker_ = true;
     // Raggio di scala applicato al marcatore della luce.
     float lightMarkerRadius_ = 0.25f;
+    // Colore dell'orizzonte per la nebbia atmosferica distante (sincronizzato con la skybox).
+    glm::vec3 horizonColor_{0.56f, 0.48f, 0.68f};
     // Texture 2D 1x1 bianca usata su GL_TEXTURE0 quando un materiale non usa texture (evita warning driver macOS).
     GLuint fallbackTexture_ = 0;
 };

@@ -110,23 +110,21 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
     }
     // Helper condiviso per applicare collisioni sfera-AABB (incluse collisioni soffitto da sopra e da sotto) e pavimento (y >= 0.55).
     auto clampAndCollide = [&](glm::vec3& pos) {
-        // Se le collisioni sono disattivate da GUI, lascia la posizione invariata.
-        if (!gui.collisionsEnabled()) return;
-        // Respinge la sfera-camera (raggio 0.45) fuori da tutti gli AABB collidibili (2 iterazioni).
-        Scene::resolveSphereCollision(pos, 0.45f, scene.collidableAABBs());
-        // Impedisce alla camera di scendere sotto il pavimento del museo.
+        // Se le collisioni sono attive da GUI, respinge la sfera-camera (raggio 0.45) fuori da tutti gli AABB collidibili (2 iterazioni).
+        if (gui.collisionsEnabled()) {
+            Scene::resolveSphereCollision(pos, 0.45f, scene.collidableAABBs());
+        }
+        // Impedisce SEMPRE alla camera di scendere sotto il pavimento/terreno (anche a collisioni disattivate).
         if (pos.y < 0.55f) pos.y = 0.55f;
     };
-    // Applica uno spostamento `delta` alla camera risolvendo prima le eventuali collisioni.
+    // Applica uno spostamento `delta` alla camera risolvendo prima le eventuali collisioni e il vincolo sul pavimento.
     auto applyResolvedDelta = [&](glm::vec3 delta) {
-        if (gui.collisionsEnabled()) {
-            // Calcola la posizione candidata dopo lo spostamento desiderato.
-            glm::vec3 candidate = camera.position + delta;
-            // Corregge `candidate` contro ostacoli, pavimento e soffitto opzionale.
-            clampAndCollide(candidate);
-            // Ricava il solo delta valido dopo la risoluzione delle collisioni.
-            delta = candidate - camera.position;
-        }
+        // Calcola la posizione candidata dopo lo spostamento desiderato.
+        glm::vec3 candidate = camera.position + delta;
+        // Corregge `candidate` contro pavimento (sempre) e contro ostacoli/soffitto (se attivi).
+        clampAndCollide(candidate);
+        // Ricava il solo delta valido dopo la risoluzione.
+        delta = candidate - camera.position;
         // Sposta effettivamente la camera (aggiornando posizione e target) col delta valido.
         camera.applyResolvedMove(delta);
     };
@@ -340,7 +338,7 @@ if (target && !input.moving) {
         gui.setOperation("Scalatura"); changed=true;
     }
     // Se almeno una componente TRS è cambiata, ricalcola la modelMatrix dell'Object.
-    if (changed) target->updateModelMatrix();
+    if (changed) target->updateModelMatrix(); // UPDATE
 }
 // Tasto DELETE: rimuove dalla scena l'Object selezionato (una sola volta per pressione).
 const bool del=glfwGetKey(window,GLFW_KEY_DELETE)==GLFW_PRESS;
@@ -435,7 +433,7 @@ if (del && !input.previousDelete) {
                 // Lo spostamento e' relativo al mouse-down.
                 // Aggiorniamo i parametri TRS come nel progetto originale.
                 input.moveTarget->position = input.originalPosition + deltaLocal;
-                input.moveTarget->updateModelMatrix();
+                input.moveTarget->updateModelMatrix(); // UPDATE
             }
         }
     }

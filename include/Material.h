@@ -43,6 +43,7 @@ struct Material {
     // Flag per abilitare o disabilitare il calcolo dell'illuminazione (se false usa solo il colore base).
     bool lighting=true; // Illuminazione abilitata per primitive e OBJ.
     // Opacità del materiale (1.0 = opaco, < 1.0 = semitrasparente come il vetro).
+    // Semitrasparenza di SoffittoVetro
     float opacity=1.0f;
     // Seleziona il modello di shading nello shader:
     // 0 = Flat (normale di faccia), 1 = Gouraud (luce ai vertici),

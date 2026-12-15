@@ -1,4 +1,6 @@
 // modificato per progetto
+// localMoveDelta(), freeLookMoveDelta() e applyResolvedMove() 
+// per poter filtrare lo spostamento con le collisioni prima di applicarlo
 // ============================================================================
 // GUIDA RAPIDA PER L'ORALE - IMPLEMENTAZIONE: Camera.cpp
 // ----------------------------------------------------------------------------
@@ -77,6 +79,7 @@ void Camera::zoom(float amount) {
 // ============================================================================
 // Spostamento Locale della Camera (Pan / Traslazione Libera)
 // ============================================================================
+// calcola di quanto vorresti spostarti senza muovere nulla
 glm::vec3 Camera::localMoveDelta(float forward, float right, float vertical) const {
     // Calcola il versore "avanti" (dal punto di vista della camera verso il target).
     glm::vec3 front=glm::normalize(target-position);

@@ -111,13 +111,15 @@ void main()
     // ========================================================
 
     // Posizione del vertice nel sistema mondiale,
-    // uso di normalMatrix
+    // uso di normalMatrix, verso worldspace
     vec4 world = uModel * vec4(aPosition, 1.0);
 
-    // Posizione finale nello spazio di clipping.
+    // Posizione finale nello spazio di clipping,
+    // proietta sullo schermo clipspace
     gl_Position = uProjection * uView * world;
 
-    // La posizione mondiale servira' per l'illuminazione.
+    // La posizione mondiale servira' per l'illuminazione
+    // ruota/scala le normali mantenendole ortogonali
     vWorldPosition = world.xyz;
 
 

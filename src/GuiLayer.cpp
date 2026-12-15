@@ -196,7 +196,7 @@ bool GuiLayer::editTransform(Transform& t) {
         changed = true;
     }
     // Se almeno una componente TRS è variata, ricalcola M = T * R * S.
-    if (changed) t.updateModelMatrix();
+    if (changed) t.updateModelMatrix(); // UPDATE
 
     // Nodo espandibile che stampa per righe la matrice 4x4 column-major di GLM.
     if (ImGui::TreeNode("Matrice di modellazione 4x4")) {
@@ -471,7 +471,10 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
     if (ImGui::BeginTabBar("Pannelli")) {
         // Tab 1: impostazioni globali di scena, camera, luce e legenda comandi.
         if (ImGui::BeginTabItem("Scena")) {
+            // Disabilita il colore di sfondo solido quando la Skybox è attiva (si riattiva togliendo la spunta a Skybox).
+            ImGui::BeginDisabled(showCubemap_);
             ImGui::ColorEdit4("Sfondo", &background_.x);
+            ImGui::EndDisabled();
             ImGui::Checkbox("Wireframe", &wireframe_);
             ImGui::Checkbox("Mostra anchor", &showAnchor_);
             // Regola il raggio visivo (in pixel) degli anchor disegnati sugli oggetti.
@@ -482,38 +485,48 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             // Selettore e pulsante per cambiare la cubemap Skybox tra quelle disponibili in textures/.
             {
                 struct SkyboxOption { std::string label; std::string dir; };
-                auto skyboxLabel = [](const std::string& folderName) -> std::string {
-                    if (folderName == "skybox") return "Default (Tramonto)";
-                    if (folderName == "skybox_humus_127") return "Humus #127";
-                    if (folderName == "skybox_humus_124") return "Humus #124";
-                    if (folderName == "skybox_humus_117") return "Humus #117";
-                    if (folderName == "skybox_cedar_bridge_sunset_1") return "Cedar Bridge Sunset (PolyHaven)";
-                    if (folderName == "skybox_cobblestone_parish_road") return "Cobblestone Parish Road (PolyHaven)";
-                    if (folderName == "skybox_homecoming_center_rooftop") return "Homecoming Center Rooftop (PolyHaven)";
-                    return folderName;
-                };
+                // Per ora lasciamo attivo solo il primo sfondo ("textures/skybox"); gli altri restano commentati sotto.
+                // auto skyboxLabel = [](const std::string& folderName) -> std::string {
+                //     if (folderName == "skybox") return "Default (Tramonto)";
+                //     if (folderName == "skybox_humus_127") return "Humus #127";
+                //     if (folderName == "skybox_humus_124") return "Humus #124";
+                //     if (folderName == "skybox_humus_117") return "Humus #117";
+                //     if (folderName == "skybox_cedar_bridge_sunset_1") return "Cedar Bridge Sunset (PolyHaven)";
+                //     if (folderName == "skybox_cobblestone_parish_road") return "Cobblestone Parish Road (PolyHaven)";
+                //     if (folderName == "skybox_homecoming_center_rooftop") return "Homecoming Center Rooftop (PolyHaven)";
+                //     return folderName;
+                // };
                 std::vector<SkyboxOption> skyboxes;
                 std::error_code ec;
-                if (std::filesystem::exists("textures", ec)) {
-                    for (const auto& entry : std::filesystem::directory_iterator("textures", ec)) {
-                        if (!entry.is_directory()) continue;
-                        const std::string name = entry.path().filename().string();
-                        if (name.rfind("skybox", 0) != 0) continue;
-                        const std::string dir = entry.path().generic_string();
-                        if (std::filesystem::exists(dir + "/px.png", ec) ||
-                            std::filesystem::exists(dir + "/px.jpg", ec) ||
-                            std::filesystem::exists(dir + "/posx.jpg", ec) ||
-                            std::filesystem::exists(dir + "/posx.png", ec)) {
-                            skyboxes.push_back({skyboxLabel(name), dir});
-                        }
-                    }
-                    std::sort(skyboxes.begin(), skyboxes.end(),
-                              [](const SkyboxOption& a, const SkyboxOption& b) {
-                                  if (a.dir == "textures/skybox") return true;
-                                  if (b.dir == "textures/skybox") return false;
-                                  return a.label < b.label;
-                              });
+                if (std::filesystem::exists("textures/skybox", ec)) {
+                    skyboxes.push_back({"Default (Tramonto)", "textures/skybox"});
                 }
+                if (std::filesystem::exists("textures/skybox_industrial_sunset_02_puresky", ec)) {
+                    skyboxes.push_back({"Tramonto Caldo (Pure Sky)", "textures/skybox_industrial_sunset_02_puresky"});
+                }
+                if (std::filesystem::exists("textures/skybox_kloofendal_43d_clear_puresky", ec)) {
+                    skyboxes.push_back({"Cielo Terso (Pure Sky)", "textures/skybox_kloofendal_43d_clear_puresky"});
+                }
+                // if (std::filesystem::exists("textures", ec)) {
+                //     for (const auto& entry : std::filesystem::directory_iterator("textures", ec)) {
+                //         if (!entry.is_directory()) continue;
+                //         const std::string name = entry.path().filename().string();
+                //         if (name.rfind("skybox", 0) != 0) continue;
+                //         const std::string dir = entry.path().generic_string();
+                //         if (std::filesystem::exists(dir + "/px.png", ec) ||
+                //             std::filesystem::exists(dir + "/px.jpg", ec) ||
+                //             std::filesystem::exists(dir + "/posx.jpg", ec) ||
+                //             std::filesystem::exists(dir + "/posx.png", ec)) {
+                //             skyboxes.push_back({skyboxLabel(name), dir});
+                //         }
+                //     }
+                //     std::sort(skyboxes.begin(), skyboxes.end(),
+                //               [](const SkyboxOption& a, const SkyboxOption& b) {
+                //                   if (a.dir == "textures/skybox") return true;
+                //                   if (b.dir == "textures/skybox") return false;
+                //                   return a.label < b.label;
+                //               });
+                // }
                 if (!skyboxes.empty()) {
                     int currentIdx = 0;
                     for (int i = 0; i < static_cast<int>(skyboxes.size()); ++i) {
@@ -549,6 +562,7 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             ImGui::Checkbox("Collisioni camera", &collisionsEnabled_);
             // Attiva/disattiva le collisioni soffitto da sopra e da sotto su SoffittoVetro.
             ImGui::Checkbox("Collisione soffitto vetro", &ceilingCollisionEnabled_);
+            // Ripristina la vista. 
             // Reset della scena alla situazione iniziale di lancio
             if (ImGui::Button("Reset visita")) {
                 resetVisitRequested_ = true;

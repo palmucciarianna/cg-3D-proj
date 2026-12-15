@@ -77,6 +77,9 @@ uniform vec3 uCameraPosition;
 uniform vec3 uLightPosition;
 // AGGIUNTO: Seconda sorgente luminosa puntiforme controllabile da GUI (X, Y, Z).
 uniform vec3 uLightPosition2;
+// Nebbia atmosferica all'orizzonte per sfumare il terreno lontano nella skybox.
+uniform int uUseHorizonFog;
+uniform vec3 uHorizonColor;
 
 // AGGIUNTO: Helper condiviso per valutare diffuso (Lambert) e speculare (Phong o Blinn-Phong) di una singola luce.
 void evalLight(vec3 lightPos, vec3 worldPos, vec3 N, vec3 V,
@@ -255,6 +258,13 @@ void main()
     vec3 finalColor =
         base.rgb * lightFactor +
         specularColor;
+
+    // Sfuma dolcemente le superfici molto lontane (es. bordo esterno del terreno) verso l'orizzonte della skybox.
+    if (uUseHorizonFog != 0) {
+        float dist = length(uCameraPosition - vWorldPosition);
+        float fogFactor = smoothstep(85.0, 240.0, dist);
+        finalColor = mix(finalColor, uHorizonColor, fogFactor);
+    }
 
     // Moltiplica l'alpha base per uOpacity per rendere semitrasparente il soffitto in vetro.
     FragColor = vec4(finalColor, base.a * uOpacity);
