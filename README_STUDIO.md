@@ -97,11 +97,11 @@ In `src/InputController.cpp` (righe 399–418) il tasto sinistro del mouse viene
 
 ---
 
-## 4. Cosa manca ancora per il Progetto 02 (da fare)
-1. **Scelta e costruzione dell'ambiente navigabile definitivo** (togliendo la griglia temporanea in `main.cpp`).
-2. **Seconda sorgente luminosa** (`uLightPosition2` negli shader + controlli `X, Y, Z` in ImGui).
-3. **Collisioni telecamera–ambiente** (AABB sugli ostacoli + sfera/cilindro sulla telecamera con scorrimento su pareti e angoli).
-4. **Reset visita** (ripristino posizione iniziale della camera) e **Relazione tecnica** finale.
+## 4. Stato Completamento Progetto 02 (Tutto Fatto)
+1. **[FATTO] Ambiente navigabile definitivo:** museo su 3 sale con `MarciapiedeEsterno`, `TerrenoEsterno`, `GradinoPorta`, porta d'ingresso, `SoffittoVetro` e opere `.obj`/procedural (`src/MuseumBuilder.cpp`, `src/MuseumSculptures.cpp`).
+2. **[FATTO] Seconda sorgente luminosa:** `uLightPosition2` in `objects.vert/.frag`, marcatore ciano in `Renderer`, controlli `X, Y, Z` separati in `GuiLayer.cpp` e lampione `street_lamp.obj` sotto entrambe le luci.
+3. **[FATTO] Collisioni telecamera–ambiente:** AABB dinamiche (`Scene::collidableAABBs()`) + sfera `r = 0.45` (`Scene::resolveSphereCollision()`) su 2 iterazioni con scorrimento su pareti/spigoli, pavimento sempre bloccato (`y >= 0.55`) e toggle `Collisione soffitto vetro`.
+4. **[FATTO] Reset visita, Ripristina scena e Relazione/Presentazione:** `Reset visita` + `Ripristina scena` (snapshot `initialObjects` in `main.cpp`), `doc/relazionetex/relazione.pdf` e `doc/presentazionecanva/presentazione.pdf` (12 slide).
 
 ---
 
@@ -203,19 +203,23 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
 
 ---
 
-## 8. Aggiornamenti Finali: Skybox Multipla, Performance e Documenti di Studio
+## 8. Aggiornamenti Finali: Skybox, Soffitto Vetro, Ambiente Esterno e Studio
 
 - **Selettore e tasto `Cambia sfondo` Skybox:**
   - `include/Skybox.h`: estratto `Skybox::load(directory)` per ricaricare la cubemap a runtime, supportando sia `px/nx/py/ny/pz/nz` (`.png/.jpg`) sia `posx/negx/...` (`.jpg/.png`, formato Humus).
-  - `include/Renderer.h`: aggiunti `setSkyboxDirectory()` e `skyboxDirectory()`.
-  - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, scansiona `textures/skybox*` mostrando la `Combo` di selezione + il tasto **`Cambia sfondo`**.
-  - Cubemap attive nel selettore in `textures/`: `skybox` (`Default (Tramonto)`), `skybox_industrial_sunset_02_puresky` (`Tramonto Caldo (Pure Sky)`), `skybox_kloofendal_43d_clear_puresky` (`Cielo Terso (Pure Sky)`) — scaricate da **PolyHaven Pure Skies** (CC0) e convertite in 6 facce `512×512` PNG (`px..nz`). In `textures/` restano anche `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road` e `skybox_homecoming_center_rooftop` (al momento disattivate dal selettore in `GuiLayer.cpp`).
+  - `include/Renderer.h`: aggiunti `setSkyboxDirectory()`, `skyboxDirectory()` e `horizonColor_`.
+  - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, selettore + tasto **`Cambia sfondo`** (e `BeginDisabled(showCubemap_)` sul colore `Sfondo` quando la Skybox è attiva).
+  - Cubemap attive nel selettore in `textures/`: `skybox` (`Default (Tramonto)`), `skybox_industrial_sunset_02_puresky` (`Tramonto Caldo (Pure Sky)`), `skybox_kloofendal_43d_clear_puresky` (`Cielo Terso (Pure Sky)`) — scaricate da **PolyHaven Pure Skies** (CC0) e convertite in 6 facce `512×512` PNG (`px..nz`). In `textures/` restano anche `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road` e `skybox_homecoming_center_rooftop` (disattivate dal selettore).
+- **Soffitto in vetro, Lampioni, Ambiente Esterno e Nebbia Orizzonte:**
+  - `SoffittoVetro` (`y = 6.02`): texture `textures/vetro_mattonelle.png`, `opacity = 0.34`, alpha blending (`GL_BLEND` + `glDepthMask`) in `Renderer.cpp` e collisione bidirezionale (da sopra e da sotto) attivabile da GUI (`Collisione soffitto vetro`).
+  - Lampioni `models/vari/street_lamp/street_lamp.obj` (UrbanEye3D, CC0) sotto **Luce 1** (`(-4.0, 2.75, 0.0)`) e **Luce 2** (`(10.0, 2.75, 0.0)`).
+  - `TerrenoEsterno` (`500×500 m` fino al `far plane` con `texFloor` tiling `100×100`), `MarciapiedeEsterno` in pietra chiara (`55×31 m`), `GradinoPorta`, pareti estese a filo su `y = -0.03f`, e nebbia atmosferica all'orizzonte (`uUseHorizonFog` / `uHorizonColor` in `objects.frag`).
+  - `src/InputController.cpp`: vincolo `pos.y >= 0.55f` sempre attivo (impossibile scendere sotto il pavimento anche con collisioni disattivate).
+  - `src/main.cpp`: `glfwFocusWindow` + `glfwRequestWindowAttention` per portare subito la finestra in primo piano dopo il caricamento.
 - **Modularizzazione & Velocizzazione avvio:**
   - La costruzione del museo è divisa tra `MuseumBuilder` (`src/MuseumBuilder.cpp`) e `MuseumSculptures` (`src/MuseumSculptures.cpp`).
   - Build configurata in **`Release` (`-O3`)** + `aiProcess_ImproveCacheLocality` disattivato (commentato) in `src/ObjLoader.cpp` per velocizzare il caricamento iniziale dei modelli `.obj`.
-- **Guide di studio in `doc/`:**
-  - `doc/GUIDA_CLASSI.md`: spiegazione ordinata di ogni classe, shader e file del progetto.
-  - `doc/GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md`: scaletta cronometrata 8–10 minuti per slide Canva + demo live.
-  - `doc/ARCHITETTURA_POSIZIONI_MUSEO.md`: coordinate e scelte progettuali di ogni elemento del museo.
-  - `doc/GUIDA_ORALE_E_DOMANDE.md`: verifica specifiche + collegamento alle 58 domande d'esame.
-  - Worktree separato `../proj-3D-differenze` (branch `studio-differenze` resettato a `0a174fb`) per vedere tutte le modifiche rispetto alla base della prof senza toccare `main`.
+- **Guide di studio e Presentazione in `doc/`:**
+  - `doc/presentazionecanva/presentazione.pdf`: presentazione finale da 12 slide (vecchie versioni archiviate in `doc/presentazionecanva/.archivio/`).
+  - `doc/GUIDA_CLASSI.md`, `doc/GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md`, `doc/ARCHITETTURA_POSIZIONI_MUSEO.md`, `doc/GUIDA_ORALE_E_DOMANDE.md`, `doc/CHECKLIST_CONSEGNA_UFFICIALE.md`.
+  - Worktree separato `../proj-3D-differenze` (branch `studio-differenze` su `0c3b0b2`) per vedere tutte le modifiche rispetto alla base della prof senza toccare `main`.

@@ -108,7 +108,8 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
             break;
         }
     }
-    // Helper condiviso per applicare collisioni sfera-AABB (incluse collisioni soffitto da sopra e da sotto) e pavimento (y >= 0.55).
+    // Helper condiviso per applicare collisioni sfera-AABB 
+    // (incluse collisioni soffitto da sopra e da sotto) e pavimento (y >= 0.55).
     auto clampAndCollide = [&](glm::vec3& pos) {
         // Se le collisioni sono attive da GUI, respinge la sfera-camera (raggio 0.45) fuori da tutti gli AABB collidibili (2 iterazioni).
         if (gui.collisionsEnabled()) {
