@@ -562,6 +562,9 @@ void GuiLayer::draw(Renderer& renderer, bool moveMode, bool moving) {
             ImGui::Checkbox("Collisioni camera", &collisionsEnabled_);
             // Attiva/disattiva le collisioni soffitto da sopra e da sotto su SoffittoVetro.
             ImGui::Checkbox("Collisione soffitto vetro", &ceilingCollisionEnabled_);
+            // Slider ImGui per regolare in tempo reale la velocità di spostamento WASD+QE della camera (m/s).
+            // Legge e aggiorna direttamente `moveSpeed_` nell'intervallo [2.0, 12.0] mostrando il valore corrente ("%.1f m/s").
+            ImGui::SliderFloat("Velocita WASD", &moveSpeed_, 2.0f, 12.0f, "%.1f m/s");
             // Ripristina la vista. 
             // Reset della scena alla situazione iniziale di lancio
             if (ImGui::Button("Reset visita")) {

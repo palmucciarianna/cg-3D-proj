@@ -195,8 +195,8 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         input.freeLookLastX = x;
         input.freeLookLastY = y;
         input.freeLookMouseReady = true; // F6 - movimento con mouse
-        // Calcola il passo di spostamento lineare proporzionale al delta-time.
-        const float step = 9.0f * dt;
+        // Legge la velocità WASD+QE impostata dallo slider GUI (`moveSpeed_`, in m/s) e la moltiplica per `dt`.
+        const float step = gui.moveSpeed() * dt;
         float forward = 0.0f, right = 0.0f, vertical = 0.0f;
         // Accumula gli spostamenti lungo gli assi locali della camera (WASD + QE).
         if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) forward += step;
@@ -295,13 +295,15 @@ void InputController::update(GLFWwindow* window, Camera& camera, Scene& scene,
         if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) camera.orbit(0, dt);
         if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) camera.orbit(0, -dt);
         if (hadOrbit) clampAndCollide(camera.position);
+        // Legge la velocità WASD+QE impostata dallo slider GUI (`moveSpeed_`, in m/s) e la moltiplica per `dt`.
+        const float step = gui.moveSpeed() * dt;
         float fwd = 0.0f, rgt = 0.0f, vrt = 0.0f;
-        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) fwd += 5.0f * dt;
-        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) fwd -= 5.0f * dt;
-        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) rgt += 5.0f * dt;
-        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) rgt -= 5.0f * dt;
-        if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vrt += 5.0f * dt;
-        if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vrt -= 5.0f * dt;
+        if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) fwd += step;
+        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) fwd -= step;
+        if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) rgt += step;
+        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) rgt -= step;
+        if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) vrt += step;
+        if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) vrt -= step;
         if (fwd != 0.0f || rgt != 0.0f || vrt != 0.0f) {
             applyResolvedDelta(camera.localMoveDelta(fwd, rgt, vrt));
         }

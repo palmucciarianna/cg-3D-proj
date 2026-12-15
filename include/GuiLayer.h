@@ -114,6 +114,8 @@ public:
     void setOperation(const std::string& value) { operation_ = value; }
     // Restituisce la descrizione testuale dell'ultima operazione eseguita.
     const std::string& operation() const { return operation_; }
+    // Restituisce la velocità di spostamento WASD+QE della camera impostata dallo slider (in m/s).
+    float moveSpeed() const { return moveSpeed_; }
 
 private:
     Scene& scene_;                            // Riferimento alla scena 3D su cui la GUI crea, modifica ed elimina oggetti.
@@ -124,6 +126,7 @@ private:
     bool wireframe_=false, showAnchor_=true, showCubemap_=true, navigationMode_=false; // Flag di visualizzazione e navigazione.
     bool collisionsEnabled_=true;             // Se true, impedisce alla camera di attraversare gli Object collidibili.
     bool ceilingCollisionEnabled_=false;      // Se true, limita la salita al soffitto (y <= 5.5); false = soffitto aperto/attraversabile.
+    float moveSpeed_=7.0f;                    // Velocità di spostamento WASD+QE della camera (in m/s), regolabile da slider (2.0..12.0).
     bool resetVisitRequested_=false;          // Flag impostato dal pulsante "Reset visita" e consumato in main.cpp.
     bool resetSceneRequested_=false;          // Flag impostato dal pulsante "Ripristina scena" e consumato in main.cpp.
     int selected_=-1;                         // Indice dell'Object selezionato nella scena (-1 = nessuno).

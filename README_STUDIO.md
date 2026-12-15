@@ -208,7 +208,7 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
 - **Selettore e tasto `Cambia sfondo` Skybox:**
   - `include/Skybox.h`: estratto `Skybox::load(directory)` per ricaricare la cubemap a runtime, supportando sia `px/nx/py/ny/pz/nz` (`.png/.jpg`) sia `posx/negx/...` (`.jpg/.png`, formato Humus).
   - `include/Renderer.h`: aggiunti `setSkyboxDirectory()`, `skyboxDirectory()` e `horizonColor_`.
-  - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, selettore + tasto **`Cambia sfondo`** (e `BeginDisabled(showCubemap_)` sul colore `Sfondo` quando la Skybox è attiva).
+  - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, selettore + tasto **`Cambia sfondo`** (e `BeginDisabled(showCubemap_)` sul colore `Sfondo` quando la Skybox è attiva), più lo slider **`Velocita WASD`** (`2.0–12.0 m/s`, default `7.0 m/s`, letto da `InputController.cpp`).
   - Cubemap attive nel selettore in `textures/`: `skybox` (`Default (Tramonto)`), `skybox_industrial_sunset_02_puresky` (`Tramonto Caldo (Pure Sky)`), `skybox_kloofendal_43d_clear_puresky` (`Cielo Terso (Pure Sky)`) — scaricate da **PolyHaven Pure Skies** (CC0) e convertite in 6 facce `512×512` PNG (`px..nz`). In `textures/` restano anche `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road` e `skybox_homecoming_center_rooftop` (disattivate dal selettore).
 - **Soffitto in vetro, Lampioni, Ambiente Esterno e Nebbia Orizzonte:**
   - `SoffittoVetro` (`y = 6.02`): texture `textures/vetro_mattonelle.png`, `opacity = 0.34`, alpha blending (`GL_BLEND` + `glDepthMask`) in `Renderer.cpp` e collisione bidirezionale (da sopra e da sotto) attivabile da GUI (`Collisione soffitto vetro`).

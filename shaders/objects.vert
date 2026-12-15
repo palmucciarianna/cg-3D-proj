@@ -1,6 +1,6 @@
 
 #version 330 core
-// modificato per progetto
+// modificato per progetto: aggiunti uLightPosition2, uSpecularModel, evalLight
 // ============================================================================
 // GUIDA RAPIDA PER L'ORALE - SHADER: objects.vert
 // ----------------------------------------------------------------------------

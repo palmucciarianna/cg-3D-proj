@@ -48,7 +48,7 @@ Oppure doppio click su **`Avvia_Museo3D.bat`**.
 | **`ESC` / `DELETE`** | Annulla o esce / Rimuove l'oggetto selezionato |
 
 ### Pannello GUI (`Dear ImGui`)
-- **Tab `Scena`:** `Collisioni camera`, `Reset visita`, `Ripristina scena`, `Svuota scena`, controlli **Luce 1** e **Luce 2 (`X, Y, Z`)**, `Skybox` con selettore cubemap e tasto **`Cambia sfondo`**.
+- **Tab `Scena`:** `Collisioni camera`, `Collisione soffitto vetro`, slider **`Velocita WASD`** (`2.0–12.0 m/s`), `Reset visita`, `Ripristina scena`, `Svuota scena`, controlli **Luce 1** e **Luce 2 (`X, Y, Z`)**, `Skybox` con selettore cubemap e tasto **`Cambia sfondo`**.
 - **Tab `Oggetti`:** primitive, elementi procedurali e importazione `.obj` da `models/`.
 - **Tab `Materiali`:** **Shading** (`Flat`, `Gouraud`, `Phong`), **Modello Speculare** (`Phong`, `Blinn-Phong`), colori, `Shininess`, texture 2D e ripristino `.mtl`.
 

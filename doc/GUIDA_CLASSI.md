@@ -92,7 +92,7 @@ Questa guida spiega **cosa fa ogni classe / file**, **quali dati contiene**, **c
 
 ### `GuiLayer` ([GuiLayer.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/GuiLayer.h) / [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp)) — *Base Prof + Modificato*
 - **Scopo:** pannello **Dear ImGui** ancorato a sinistra con 3 tab (`Scena`, `Oggetti`, `Materiali`).
-- **Aggiunte progetto:** selettore e tasto `Cambia sfondo` Skybox, 3 controlli `X, Y, Z` per Luce 2, combo `Modello Speculare` (Phong / Blinn–Phong), toggle `Collisioni camera` e `Collisione soffitto`, `Reset visita` e `Ripristina scena`.
+- **Aggiunte progetto:** selettore e tasto `Cambia sfondo` Skybox, 3 controlli `X, Y, Z` per Luce 2, combo `Modello Speculare` (Phong / Blinn–Phong), toggle `Collisioni camera` e `Collisione soffitto vetro`, slider `Velocita WASD` (`2.0–12.0 m/s`), `Reset visita` e `Ripristina scena`.
 
 ### `main.cpp` & `stb_impl.cpp` ([main.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/main.cpp), [stb_impl.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/stb_impl.cpp)) — *Base Prof + Modificato*
 - **Scopo:** `stb_impl.cpp` compila l'implementazione di `stb_image`. `main.cpp` inizializza GLFW/GLAD, costruisce il museo, salva camera iniziale + snapshot `initialObjects` (per `Reset visita` e `Ripristina scena`) ed esegue il render loop.
