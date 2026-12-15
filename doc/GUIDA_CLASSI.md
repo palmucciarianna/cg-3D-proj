@@ -42,13 +42,13 @@ Questa guida spiega **cosa fa ogni classe / file**, **quali dati contiene**, **c
 - **Aggiunte progetto:** flag `Object::collidable`, `Scene::collidableAABBs()` (trasforma gli 8 vertici locali dell'AABB con `worldMatrix()`) e `Scene::resolveSphereCollision()` (sfera camera vs AABB su 2 iterazioni).
 
 ### `GeneraAmbiente` ([GeneraAmbiente.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/GeneraAmbiente.h) / [GeneraAmbiente.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GeneraAmbiente.cpp)) — *Base Prof + Modificato*
-- **Scopo:** contiene i generatori procedurali originali del laboratorio (`creaAlbero`, `creaPalazzo`, `creaStrada`) e l'entry point `creaMuseo()` che delega a `MuseoBuilder::build()`.
+- **Scopo:** contiene i generatori procedurali originali del laboratorio (`creaAlbero`, `creaPalazzo`, `creaStrada`) e l'entry point `creaMuseo()` che delega a `MuseumBuilder::build()`.
 
-### `MuseoBuilder` ([MuseoBuilder.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/MuseoBuilder.h) / [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp)) — *Creata per il Progetto*
-- **Scopo:** costruisce l'intero allestimento del Museo 3D: `TerrenoEsterno` (240×240 m), `PavimentoMuseo`, muri perimetrali con varco porta, soffitto con lucernario aperto, 4 divisori temporanei tra le 3 sale, piedistalli a 3 parti anti *z-fighting*, quadri con cornici a 5 parti, caricamento dei modelli `.obj/.mtl` e posizionamento delle sculture procedurali.
+### `MuseumBuilder` ([MuseumBuilder.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/MuseumBuilder.h) / [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp)) — *Creata per il Progetto*
+- **Scopo:** costruisce l'intero allestimento del Museo 3D: `MarciapiedeEsterno` (54×30 m) + `GradinoPorta`, `PavimentoMuseo`, muri perimetrali con varco porta, soffitto in vetro semitrasparente a mattonelle (`SoffittoVetro` con `vetro_mattonelle.png`), 4 divisori temporanei tra le 3 sale, piedistalli a 3 parti anti *z-fighting*, quadri con cornici a 5 parti, lampioncino `street_lamp.obj` sotto la Luce 2, caricamento dei modelli `.obj/.mtl` e posizionamento delle sculture procedurali.
 
-### `ScultureMuseo` ([ScultureMuseo.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/ScultureMuseo.h) / [ScultureMuseo.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/ScultureMuseo.cpp)) — *Creata per il Progetto*
-- **Scopo:** costruisce le 4 sculture procedurali esposte al centro della Sala 3 (`Scultura_ConiInEquilibrio`, `Scultura_TotemCubi`, `Scultura_MonoliteCubista` in Flat shading, `Scultura_SferaInGabbia` attorno alla Luce 2) più `creaBalloonDog()`.
+### `MuseumSculptures` ([MuseumSculptures.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/MuseumSculptures.h) / [MuseumSculptures.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumSculptures.cpp)) — *Creata per il Progetto*
+- **Scopo:** costruisce le 4 sculture procedurali esposte al centro della Sala 3 (`Scultura_ConiInEquilibrio`, `Scultura_TotemCubi`, `Scultura_MonoliteCubista` in Flat shading, `Scultura_SferaInGabbia`) più `creaBalloonDog()`.
 
 ---
 
@@ -88,11 +88,11 @@ Questa guida spiega **cosa fa ogni classe / file**, **quali dati contiene**, **c
 
 ### `Renderer` ([Renderer.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Renderer.h) / [Renderer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/Renderer.cpp)) — *Base Prof + Modificato*
 - **Scopo:** orchestra il rendering di ogni frame (Skybox → oggetti/istanze → marcatori luci → anchor).
-- **Aggiunte progetto:** invio di `uLightPosition2`, `uSpecularModel`, secondo marcatore luce ciano, texture `1×1` bianca di fallback su `GL_TEXTURE0`, e `setSkyboxDirectory()`.
+- **Aggiunte progetto:** invio di `uLightPosition2`, `uSpecularModel`, `uOpacity` + alpha blending (`GL_BLEND`) per il soffitto in vetro `SoffittoVetro`, secondo marcatore luce ciano, texture `1×1` bianca di fallback su `GL_TEXTURE0`, e `setSkyboxDirectory()`.
 
 ### `GuiLayer` ([GuiLayer.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/GuiLayer.h) / [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp)) — *Base Prof + Modificato*
 - **Scopo:** pannello **Dear ImGui** ancorato a sinistra con 3 tab (`Scena`, `Oggetti`, `Materiali`).
-- **Aggiunte progetto:** selettore e tasto `Cambia sfondo` Skybox, 3 controlli `X, Y, Z` per Luce 2, combo `Modello Speculare` (Phong / Blinn–Phong), toggle `Collisioni camera`, `Reset visita` e `Ripristina scena`.
+- **Aggiunte progetto:** selettore e tasto `Cambia sfondo` Skybox, 3 controlli `X, Y, Z` per Luce 2, combo `Modello Speculare` (Phong / Blinn–Phong), toggle `Collisioni camera` e `Collisione soffitto`, `Reset visita` e `Ripristina scena`.
 
 ### `main.cpp` & `stb_impl.cpp` ([main.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/main.cpp), [stb_impl.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/stb_impl.cpp)) — *Base Prof + Modificato*
 - **Scopo:** `stb_impl.cpp` compila l'implementazione di `stb_image`. `main.cpp` inizializza GLFW/GLAD, costruisce il museo, salva camera iniziale + snapshot `initialObjects` (per `Reset visita` e `Ripristina scena`) ed esegue il render loop.

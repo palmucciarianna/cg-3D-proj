@@ -1,6 +1,6 @@
 # Architettura Spaziale e Posizionamento del Museo 3D
 
-Questo documento descrive **come sono state scelte le coordinate** e **dove si trova ogni elemento** della scena 3D, partendo dallo sfondo fino alle singole opere (con il dettaglio delle **4 sculture procedurali** in [ScultureMuseo.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/ScultureMuseo.cpp)).
+Questo documento descrive **come sono state scelte le coordinate** e **dove si trova ogni elemento** della scena 3D, partendo dallo sfondo fino alle singole opere (con il dettaglio delle **4 sculture procedurali** in [MuseumSculptures.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumSculptures.cpp)).
 
 > **Sistema di riferimento del Museo:**
 > - **Asse `X`** (Est–Ovest): da `-24.0` (parete Ovest) a `+24.0` (parete Est) → **larghezza totale 48 m**, divisa in **3 sale da 16 m** ciascuna (`[-24, -8]`, `[-8, +8]`, `[+8, +24]`).
@@ -16,15 +16,16 @@ Questo documento descrive **come sono state scelte le coordinate** e **dove si t
 
 ---
 
-## 2. Piano Totale (`TerrenoEsterno`)
-- **Dove è definito:** [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp#L169-L170).
-- **Coordinate e scala:** `pos = (0.0, -0.07, 0.0)`, `scale = (120.0, 0.05, 120.0)` → copre un piazzale di **240 m × 240 m** fino all'orizzonte, con `uvTiling = (48, 48)` e `collidable = true`.
-- **Perché a `y = -0.07`:** con semialtezza `0.05`, la sua faccia superiore sta a **`y = -0.02`**, cioè `1.5 cm` sotto il pavimento interno del museo, evitando *z-fighting* ed evitando che il museo sembri "fluttuare nel vuoto".
+## 2. Marciapiede / Marciapiede Esterno (`MarciapiedeEsterno` + `GradinoPorta`)
+- **Dove è definito:** [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp#L179-L188).
+- **Coordinate e scala:** `MarciapiedeEsterno` (`pos = (0.0, -0.11, 0.0)`, `scale = (27.0, 0.08, 15.0)`) → piattaforma in pietra di **54 m × 30 m** (`3 m` di marciapiede attorno alle pareti, `uvTiling = (18, 10)`, `collidable = true`), senza coprire il terreno della skybox all'orizzonte.
+- **Gradino d'ingresso (`GradinoPorta`):** `pos = (-16.0, -0.0175, 12.65)`, `scale = (1.85, 0.0125, 0.45)` → soglia in pietra scura davanti alla porta Sud (`y ∈ [-0.03, -0.005]`, `collidable = false` per entrare e uscire fluidamente).
+- **Anti z-fighting:** la faccia superiore del marciapiede sta a **`y = -0.03`**, cioè `2.5 cm` sotto `PavimentoMuseo` (`y = -0.005`).
 
 ---
 
 ## 3. Pavimento + Muri Perimetrali + Porta + Lucernario
-Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp#L172-L186):
+Definiti in [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp#L172-L186):
 
 | Elemento | Posizione `(x, y, z)` | Semidimensioni `scale` | Note / Scelta progettuale |
 | :--- | :--- | :--- | :--- |
@@ -35,27 +36,27 @@ Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/
 | **`PareteSud_SopraPorta`** | `(-16.0, 4.8, 12.0)` | `(1.5, 1.2, 0.3)` | Architrave in muratura sopra il vano porta (`y ∈ [3.6, 6.0]`). |
 | **`Porta_StipiteSx` / `Dx` / `Architrave`** | `x = -17.42 / -14.58 / -16.0`, `z = 12.0` | Spessore `0.10–0.12` | Cornice marrone del varco d'ingresso (`x = -16`, largo 3 m, alto 3.6 m). |
 | **`PareteOvest` / `PareteEst`** | `(±24.0, 3.0, 0)` | `(0.3, 3.0, 12.0)` | Chiudono le sale laterali (`collidable = true`, tiling `(6, 3)`). |
-| **`SoffittoNord` / `SoffittoSud`** | `(0, 6.1, ±9.5)` | `(24.0, 0.15, 2.5)` | Coprono solo le fasce laterali (`|z| ∈ [7, 12]`): il centro `z ∈ [-7, +7]` resta aperto come **lucernario** (`collidable = false`). |
+| **`SoffittoVetro`** | `(0, 6.02, 0)` | `(24.0, 0.03, 12.0)` | Copertura completa semitrasparente a mattonelle (`vetro_mattonelle.png`, `opacity = 0.34`, `tiling = (24, 12)`): lascia filtrare la skybox e le collisioni da sopra/sotto sono attivabili da GUI. |
 
 ---
 
 ## 4. Muretti Divisori, Piedistalli e Cornici
 
 ### Muretti divisori temporanei (`h = 1.1 m`)
-Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp#L192-L195):
+Definiti in [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp#L192-L195):
 - **`DivisorioTemp_Sala1_2_Nord` / `Sud`**: a **`x = -8.0`**, `z = ±7.75`, `scale = (0.18, 0.55, 4.25)`.
 - **`DivisorioTemp_Sala2_3_Nord` / `Sud`**: a **`x = +8.0`**, `z = ±7.75`, `scale = (0.18, 0.55, 4.25)`.
 - **Perché così:** essendo bassi (`1.1 m`) e interrotti al centro per `7 m` (`z ∈ [-3.5, +3.5]`), delimitano visivamente le 3 sale senza chiudere la visuale d'insieme e guidano le collisioni lungo il corridoio centrale.
 
 ### Piedistalli (`addPedestal`)
-Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp#L75-L110):
+Definiti in [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp#L75-L110):
 - Ogni piedistallo è un **`Object` composto da 3 `Instance`** (`Base`, `Colonna`, `Piano`), con `collidable = true` e `anchorAtPivot = true`:
   1. **`Base`**: `y = 0.08`, `scale.y = 0.08` (poggia a `y = 0`, leggermente più larga `halfW * 1.08`).
   2. **`Colonna`**: `bodyH = height - 0.24`, posizionata a `y = 0.16 + bodyH * 0.5` → termina esattamente sotto il piano superiore (`height - 0.08`) per **eliminare ogni z-fighting**.
   3. **`Piano`**: `y = height - 0.04`, `scale.y = 0.04` → la faccia superiore arriva esattamente a `y = height`, valore restituito dalla funzione per appoggiarci sopra la scultura.
 
 ### Cornici e Quadri (`addPainting`)
-Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp#L112-L149):
+Definiti in [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp#L112-L149):
 - Ogni quadro è un **`Object` composto da 5 `Instance`**: 4 listelli marroni (`CorniceSopra`, `CorniceSotto`, `CorniceSinistra`, `CorniceDestra` con `border = 0.08`) + **`Tela`** (`planeGeometry` ruotata di `90°` su `X` e spostata avanti di `z = 0.02` per non compenetrare il muro).
 - **Dove sono appesi (`y = 2.8`):**
   - **Parete Nord (`z = -11.65`, `rotY = 0°`):**
@@ -101,7 +102,7 @@ Definiti in [MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/
 
 ---
 
-## 6. Le 4 Sculture Procedurali in `ScultureMuseo.cpp` (Centro Sala 3)
+## 6. Le 4 Sculture Procedurali in `MuseumSculptures.cpp` (Centro Sala 3)
 Posizionate in quadrato al centro della Sala 3 su 4 piedistalli (`h = 0.90`, `halfW = halfD = 0.70`), in `x ∈ {13.5, 17.5}` e `z ∈ {-2.5, +2.5}` — così al centro della sala è subito possibile confrontare i diversi modelli di **shading e speculare**:
 
 1. **`Scultura_ConiInEquilibrio`** — base a **`(13.5, 0.90, -2.5)`** (`Piedistallo_ConiEquilibrio`)
@@ -131,4 +132,4 @@ Posizionate in quadrato al centro della Sala 3 su 4 piedistalli (`h = 0.90`, `ha
      - `Anello`: toro superiore (`y = 1.55`, `rotX = 90°`, scala `(0.45, 0.45, 0.16)`)
    - **Materiale & Scopo:** aste e anello dorati (`shininess = 80.0`) che racchiudono il punto luce della **seconda sorgente luminosa (`Luce 2`)**.
 
-*(In `ScultureMuseo.cpp` è inoltre definita `creaBalloonDog()`, composta da 12 ellissoidi lucidi con `shininess = 128.0`, disponibile come modello procedurale aggiuntivo.)*
+*(In `MuseumSculptures.cpp` è inoltre definita `creaBalloonDog()`, composta da 12 ellissoidi lucidi con `shininess = 128.0`, disponibile come modello procedurale aggiuntivo.)*

@@ -38,7 +38,7 @@
 
 ### §6. Texture 2D e cubemapping
 - **6.1 Texture 2D + `sampler2D` + tiling UV:** **FATTO** — `Texture2D`, `TextureLibrary`, `uUvTiling` (es. `12x6` su `PavimentoMuseo`, `12x3` sui muri).
-- **6.2 Skybox cubemap + `samplerCube` + depth test:** **FATTO** — `Skybox` (`skybox.vert/.frag`), `mat4(mat3(view))` senza traslazione, `GL_LEQUAL`, lucernario aperto sul soffitto e selettore/tasto **`Cambia sfondo`** in ImGui con cubemap multiple (`textures/skybox*`).
+- **6.2 Skybox cubemap + `samplerCube` + depth test:** **FATTO** — `Skybox` (`skybox.vert/.frag`), `mat4(mat3(view))` senza traslazione, `GL_LEQUAL`, soffitto in vetro semitrasparente (`SoffittoVetro`) e selettore/tasto **`Cambia sfondo`** in ImGui con cubemap multiple (`textures/skybox*`).
 
 ### §7. Interfaccia, controlli e robustezza
 - **7.1 Comandi a schermo:** **FATTO** — Riepilogo scorciatoie e stato nella tab `Scena`.
@@ -55,7 +55,7 @@
 
 ## 2. Discorso Orale & Spiegazione di Ogni Classe
 
-> *"Il progetto realizza un **Museo 3D interattivo** in C++17 e OpenGL 3.3 Core suddiviso in tre sale tematiche (Storia Naturale, Ritratti & Arte Orientale, Arte Moderna & Sculture Procedurali), con un lucernario aperto verso la Skybox. L'architettura è modulare e ricalca la pipeline grafica vista a lezione."*
+> *"Il progetto realizza un **Museo 3D interattivo** in C++17 e OpenGL 3.3 Core suddiviso in tre sale tematiche (Storia Naturale, Ritratti & Arte Orientale, Arte Moderna & Sculture Procedurali), con un soffitto in vetro semitrasparente a mattonelle verso la Skybox. L'architettura è modulare e ricalca la pipeline grafica vista a lezione."*
 
 - **`main.cpp`:** inizializza GLFW, contesto OpenGL 3.3 Core e GLAD, compila gli shader, registra le 7 primitive in `Scene`, chiama `GeneraAmbiente::creaMuseo()`, salva lo snapshot `initialObjects` e le posizioni iniziali di camera e luci, ed esegue il game loop calcolando `dt`.
 - **`Geometry` (`Geometry.h/.cpp`):** incapsula `VAO`, 4 `VBO` separati (posizioni, colori, normali, UV) e `EBO` per il disegno indicizzato (`glDrawElements`). Calcola il bounding box locale (`boundsMin_`, `boundsMax_`) usato da `Picker` e dalle collisioni.
@@ -71,9 +71,9 @@
 - **`Material` (`Material.h`):** struct con `diffuseColor`, `specularColor`, `shininess`, `shadingMode` (Flat/Gouraud/Phong), `specularModel` (Phong/Blinn–Phong), `uvTiling` e `diffuseTexture`.
 - **`Texture2D` & `TextureLibrary`:** caricano immagini con `stb_image` generando mipmap (`GL_LINEAR_MIPMAP_LINEAR`) e le mettono in cache.
 - **`Skybox` (`Skybox.h`):** carica 6 facce in `GL_TEXTURE_CUBE_MAP` tramite `load()` (supporta `px..nz` e `posx..negz`), usa `mat4(mat3(view))` per annullare la traslazione e disegna con `GL_LEQUAL`.
-- **`GeneraAmbiente` (`GeneraAmbiente.h/.cpp`):** costruisce gli oggetti composti (`Albero`, `Palazzo`) e delega l'allestimento del museo a `MuseoBuilder`.
-- **`MuseoBuilder` (`MuseoBuilder.h/.cpp`):** costruisce pavimento infinito, 3 sale, porta, divisori temporanei, piedistalli, cornici/quadri e carica i modelli `.obj/.mtl`.
-- **`ScultureMuseo` (`ScultureMuseo.h/.cpp`):** crea le sculture procedurali composte (`ConiInEquilibrio`, `TotemCubi`, `MonoliteCubista`, `SferaInGabbia`, `BalloonDog`).
+- **`GeneraAmbiente` (`GeneraAmbiente.h/.cpp`):** costruisce gli oggetti composti (`Albero`, `Palazzo`) e delega l'allestimento del museo a `MuseumBuilder`.
+- **`MuseumBuilder` (`MuseumBuilder.h/.cpp`):** costruisce pavimento infinito, 3 sale, porta, divisori temporanei, piedistalli, cornici/quadri e carica i modelli `.obj/.mtl`.
+- **`MuseumSculptures` (`MuseumSculptures.h/.cpp`):** crea le sculture procedurali composte (`ConiInEquilibrio`, `TotemCubi`, `MonoliteCubista`, `SferaInGabbia`, `BalloonDog`).
 - **`GuiLayer` (`GuiLayer.h/.cpp`):** interfaccia Dear ImGui con tab `Scena` (incluso selettore/tasto `Cambia sfondo` Skybox), `Oggetti` (scan ricorsivo di `models/`) e `Materiali` (Flat/Gouraud/Phong, Phong/Blinn–Phong, texture, `.mtl`).
 
 ---

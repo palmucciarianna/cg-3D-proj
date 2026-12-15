@@ -9,10 +9,10 @@ Verifica completa di **tutti i requisiti della consegna ufficiale**, con il rife
 ---
 
 ## §1. Ambiente percorribile e organizzazione della scena
-- **Pavimento e ostacoli fisici:** `TerrenoEsterno` + `PavimentoMuseo` + muri perimetrali + porta + divisori bassi + panchina + piedistalli + sculture ([MuseoBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseoBuilder.cpp)).
-- **Soffitto trasparente/attraversabile:** rimossi i due pannelli neri (`SoffittoNord`/`SoffittoSud`), così il soffitto è completamente aperto verso la Skybox e attraversabile (con limite opzionale `Collisione soffitto (y <= 5.5)` attivabile/disattivabile da GUI).
+- **Pavimento e ostacoli fisici:** `MarciapiedeEsterno` + `GradinoPorta` + `PavimentoMuseo` + muri perimetrali + porta + divisori bassi + panchina + piedistalli + sculture ([MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp)).
+- **Soffitto in vetro semitrasparente a mattonelle (`SoffittoVetro`):** copertura completa a `y = 6.02` con texture `textures/vetro_mattonelle.png`, `opacity = 0.34`, alpha blending in `Renderer.cpp` e collisioni bidirezionali da sopra e da sotto attivabili/disattivabili da GUI (`Collisione soffitto`).
 - **Più oggetti `.obj + .mtl`:** caricati tramite `ObjLoader::loadInto()` (Assimp) nelle 3 sale (Smithsonian, Sketchfab, PolyPizza, `models/base/raptor_01/`).
-- **Almeno 1 oggetto composto da più parti:** piedistalli (3 `Instance`), quadri con cornice (5 `Instance`), e tutte le 4 sculture procedurali in [ScultureMuseo.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/ScultureMuseo.cpp).
+- **Almeno 1 oggetto composto da più parti:** piedistalli (3 `Instance`), quadri con cornice (5 `Instance`), e tutte le 4 sculture procedurali in [MuseumSculptures.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumSculptures.cpp).
 - **Uso di `Geometry` / `Instance` (`Scene`):** grafo a 2 livelli `Object → Instance` su `Geometry` condivise in VRAM ([Scene.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Scene.h), [Scene.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/Scene.cpp)).
 
 ## §2. Telecamera e navigazione
@@ -24,10 +24,10 @@ Verifica completa di **tutti i requisiti della consegna ufficiale**, con il rife
 ## §3. Collisioni (§3.3, §3.4)
 - **AABB dinamiche degli ostacoli:** `Scene::collidableAABBs()` trasforma gli 8 vertici locali di ogni parte visibile e `collidable` tramite `worldMatrix()` ([Scene.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/Scene.cpp)).
 - **Camera con volume (Sfera `r = 0.45`):** `Scene::resolveSphereCollision()` calcola `q = clamp(p', bmin, bmax)` e se `‖p' - q‖² < r²` respinge lungo la normale su **2 iterazioni** (scorrimento fluido lungo pareti e spigoli).
-- **Attivabile/disattivabile da GUI:** checkbox `Collisioni camera` + `Collisione soffitto (y <= 5.5)` in [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp).
+- **Attivabile/disattivabile da GUI:** checkbox `Collisioni camera` + `Collisione soffitto` (che attiva/disattiva `SoffittoVetro.collidable` da sopra e da sotto) in [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp).
 
 ## §4. Illuminazione (due sorgenti), Materiali e Texture
-- **Due sorgenti luminose:** `uLightPosition` (gialla, `(-4, 5.5, 0)`) e `uLightPosition2` (ciano, `(10, 5.5, 0)`, alla stessa altezza `y = 5.5` così è subito individuabile) in [main.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/main.cpp#L142-L143), [Renderer.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Renderer.h), [Renderer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/Renderer.cpp).
+- **Due sorgenti luminose:** `uLightPosition` (gialla, `(-4, 5.5, 0)`) e `uLightPosition2` (ciano, `(10, 5.5, 0)`, sopra al lampioncino `models/vari/street_lamp/street_lamp.obj` così è subito individuabile) in [main.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/main.cpp#L142-L143), [MuseumBuilder.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/MuseumBuilder.cpp), [Renderer.h](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/include/Renderer.h), [Renderer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/Renderer.cpp).
 - **Ambientale + Diffuso + Speculare:** implementati in `evalLight()` in [objects.vert](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/objects.vert) e [objects.frag](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/shaders/objects.frag).
 - **Phong vs Blinn–Phong:** selezionabili da GUI tramite `Modello Speculare` (`uSpecularModel`: `0 = Phong R·V`, `1 = Blinn–Phong N·H`).
 - **Materiali e Texture:** `Material.h` + `Texture2D` + `TextureLibrary`.
@@ -48,7 +48,7 @@ Verifica completa di **tutti i requisiti della consegna ufficiale**, con il rife
   - `Modello Speculare` (`Phong`, `Blinn-Phong`) in [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp#L386-L387)
   - **3 controlli distinti X, Y, Z per Luce 2** in [GuiLayer.cpp](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/src/GuiLayer.cpp)
   - **Attivazione/disattivazione Illuminazione e Texture:** `ImGui::Checkbox("Illuminazione", &m.lighting)` (riga 382) e `ImGui::Checkbox("Usa texture", &m.useTexture)` (riga 397) in `GuiLayer.cpp`
-- **Gestione errori caricamento senza crash:** `try/catch` in `MuseoBuilder.cpp`, `ObjLoader.cpp`, `GuiLayer.cpp`; `fallbackTexture_` 1×1 bianca in `Renderer.cpp`; facce fallback in `Skybox.h`.
+- **Gestione errori caricamento senza crash:** `try/catch` in `MuseumBuilder.cpp`, `ObjLoader.cpp`, `GuiLayer.cpp`; `fallbackTexture_` 1×1 bianca in `Renderer.cpp`; facce fallback in `Skybox.h`.
 - **Chiusura regolare e ripristino stato iniziale:** `ESC`/chiusura finestra GLFW, `Reset visita` (camera) e `Ripristina scena` (snapshot completo).
 
 ---
@@ -64,7 +64,7 @@ Verifica completa di **tutti i requisiti della consegna ufficiale**, con il rife
 6. **Confronto risposta speculare Phong vs Blinn–Phong:** sulla stessa Sfera (con `Shading = Phong` e `Shininess` ~24), alterna `Modello Speculare` tra `Phong` e `Blinn-Phong`.
 7. **Almeno due sorgenti luminose:** visibili sia la sfera gialla (**Luce 1** a `(-4, 5.5, 0)`) sia la sfera ciano (**Luce 2** a `(10, 5.5, 0)`), entrambe spostabili in tempo reale da ImGui.
 8. **Applicazione corretta delle texture e coordinate UV:** pavimento e pareti in mattoni con `uUvTiling` (`12×6`, `12×3`), quadri alle pareti e possibilità di cambiare texture/tiling da ImGui.
-9. **Skybox stabile durante la traslazione:** muoviti con `WASD` guardando il cielo dal soffitto aperto → la Skybox non trasla con te (resta all'infinito dietro le pareti) e puoi cambiarla con **`Cambia sfondo`**.
+9. **Skybox stabile durante la traslazione:** muoviti con `WASD` guardando il cielo attraverso il soffitto in vetro `SoffittoVetro` → la Skybox non trasla con te (resta all'infinito dietro le pareti) e puoi cambiarla con **`Cambia sfondo`**.
 10. **Importazione e visualizzazione di almeno una mesh `.obj` con trasformazioni e materiali:** tutte le opere nelle 3 sale (es. Triceratopo, Raptor, Helen Keller, Buddha) + importazione live dal tab `Oggetti` (`Importa OBJ selezionato`) con trasformazioni `T/R/H` e `G+mouse`.
 
 ---

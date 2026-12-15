@@ -117,7 +117,7 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
 4. **Lampada / Scultura "Sfera in Gabbia"** — sfera luminosa racchiusa da aste verticali dorate: punto perfetto dove posizionare la **seconda sorgente luminosa** (`uLightPosition2`).
 
 ### B. Architettura, Quadri e Modelli `.obj`
-- **Architettura del museo:** 2 sale collegate da un portale aperto, muri in mattoni (`muromattoni.jpg`), pavimento in cemento (`grey-cement.jpg` con tiling UV), lucernario aperto verso lo **Skybox**, panche in legno e bancone reception in mattoni.
+- **Architettura del museo:** 3 sale tematiche collegate da passaggi aperti, muri in mattoni (`muromattoni.jpg`), pavimento in cemento (`grey-cement.jpg` con tiling UV), soffitto in vetro semitrasparente a mattonelle (`SoffittoVetro` con `vetro_mattonelle.png`, `opacity = 0.34`) verso lo **Skybox**, lampioncino `street_lamp.obj` sotto la Luce 2, panchina in legno e bancone reception.
 - **Quadri con cornice:** tele con `texture_mare.jpg`, `bandiera_italiana.jpg`, `topolino.jpg`, `steve.jpg`.
 - **Modelli `.obj` già pronti:** `raptor_01.obj`, `seahorse_n_average.obj`, `cat.obj`, `Dog.obj`.
 
@@ -192,7 +192,7 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
    - **GUI:** `src/GuiLayer.cpp` (`draw()`, sotto `"Luci"`) mostra 3 controlli separati `Luce 2 X`, `Luce 2 Y`, `Luce 2 Z`.
    - **Verifica in app:** muovi `Luce 2 X/Y/Z` nella tab `Scena` e osserva la sferetta ciano spostarsi e illuminare un secondo lato dell'oggetto.
 4. **Collisioni telecamera–ambiente (3 passaggi):**
-   - **Cosa è `collidable = true`:** `PavimentoMuseo`, muri perimetrali, cornice porta, divisori temporanei, panchina, piedistalli, sculture procedurali e modelli `.obj` (`GeneraAmbiente.cpp`). Esclusi solo quadri piatti, `wall_art` alti e soffitto alto.
+   - **Cosa è `collidable = true`:** `MarciapiedeEsterno`, `PavimentoMuseo`, muri perimetrali, cornice porta, divisori temporanei, panchina, piedistalli, sculture procedurali e modelli `.obj` (`GeneraAmbiente.cpp` / `MuseumBuilder.cpp`). Esclusi quadri piatti e `GradinoPorta`; su `SoffittoVetro` la collisione (da sopra e da sotto) è attivabile/disattivabile da GUI (`Collisione soffitto`).
    - **Passaggio 1 — AABB dinamici (`include/Scene.h`, `src/Scene.cpp` -> `Scene::collidableAABBs()`):** trasforma gli 8 vertici del bounding box locale (`boundsMin()`..`boundsMax()`) in World Space tramite `worldMatrix()` per ogni parte visibile e collidibile (si aggiorna automaticamente anche se sposti/scali con `G/T/R/H`).
    - **Passaggio 2 — Sfera camera + scorrimento (`Scene::resolveSphereCollision()`):** sfera di raggio `0.45`; calcola `closest = glm::clamp(center, box.min, box.max)` e, se distanza `< 0.45`, respinge la camera lungo la normale minima per **2 iterazioni** (gestione angoli e scorrimento fluido lungo i muri).
    - **Passaggio 3 — Integrazione nel movimento (`src/InputController.cpp`):** su `WASD+QE` (sia in `F6` Free Look sia in vista singola) e su `orbit()`, calcola `candidate = camera.position + delta`, applica `resolveSphereCollision()` + clamp `y >= 0.55f`, e sposta la camera lasciando sempre libera la rotazione dello sguardo.
@@ -209,9 +209,9 @@ Oltre al **Balloon Dog** (`creaBalloonDog` già presente in `src/main.cpp`), rea
   - `include/Skybox.h`: estratto `Skybox::load(directory)` per ricaricare la cubemap a runtime, supportando sia `px/nx/py/ny/pz/nz` (`.png/.jpg`) sia `posx/negx/...` (`.jpg/.png`, formato Humus).
   - `include/Renderer.h`: aggiunti `setSkyboxDirectory()` e `skyboxDirectory()`.
   - `src/GuiLayer.cpp`: nella tab `Scena`, sotto `Skybox`, scansiona `textures/skybox*` mostrando la `Combo` di selezione + il tasto **`Cambia sfondo`**.
-  - Cubemap già pronte in `textures/`: `skybox` (default), `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road`, `skybox_homecoming_center_rooftop` (da PolyHaven, convertite in 6 facce `512×512` PNG). Eventuali pacchetti Humus (`ID=127`, `124`, `117`, protetti da Security Check browser) possono essere estratti in `textures/skybox_humus_127`, `_124`, `_117` e vengono riconosciuti automaticamente.
+  - Cubemap attive nel selettore in `textures/`: `skybox` (`Default (Tramonto)`), `skybox_industrial_sunset_02_puresky` (`Tramonto Caldo (Pure Sky)`), `skybox_kloofendal_43d_clear_puresky` (`Cielo Terso (Pure Sky)`) — scaricate da **PolyHaven Pure Skies** (CC0) e convertite in 6 facce `512×512` PNG (`px..nz`). In `textures/` restano anche `skybox_cedar_bridge_sunset_1`, `skybox_cobblestone_parish_road` e `skybox_homecoming_center_rooftop` (al momento disattivate dal selettore in `GuiLayer.cpp`).
 - **Modularizzazione & Velocizzazione avvio:**
-  - La costruzione del museo è divisa tra `MuseoBuilder` (`src/MuseoBuilder.cpp`) e `ScultureMuseo` (`src/ScultureMuseo.cpp`).
+  - La costruzione del museo è divisa tra `MuseumBuilder` (`src/MuseumBuilder.cpp`) e `MuseumSculptures` (`src/MuseumSculptures.cpp`).
   - Build configurata in **`Release` (`-O3`)** + `aiProcess_ImproveCacheLocality` disattivato (commentato) in `src/ObjLoader.cpp` per velocizzare il caricamento iniziale dei modelli `.obj`.
 - **Guide di studio in `doc/`:**
   - `doc/GUIDA_CLASSI.md`: spiegazione ordinata di ogni classe, shader e file del progetto.

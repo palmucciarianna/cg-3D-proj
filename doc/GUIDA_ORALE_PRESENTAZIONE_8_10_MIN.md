@@ -12,7 +12,7 @@ Scaletta cronometrata allineata alle **12 slide Canva (*Beige, Black & Gold*)** 
 > *"Buongiorno, il mio Progetto 02 di Computer Graphics è un **Museo 3D Interattivo** sviluppato in **C++ e OpenGL 3.3 Core**. L'obiettivo è offrire uno spazio esplorabile in prima persona in cui vedere e testare dal vivo tutti i concetti del corso: trasformazioni gerarchiche, telecamera, collisioni, illuminazione, modelli di shading, texture e cubemap."*
 
 ### Slide 2 — Obiettivi e Specifiche *(0:20 – 1:00 · 40s)*
-> *"Il museo è organizzato in **3 sale tematiche** collegate tra loro, con un lucernario centrale aperto sul cielo, quadri alle pareti e sculture su piedistalli — sia **importate in `.obj/.mtl`**, sia **create proceduralmente**.*
+> *"Il museo è organizzato in **3 sale tematiche** collegate tra loro, con un soffitto in vetro semitrasparente a mattonelle verso il cielo, quadri alle pareti e sculture su piedistalli — sia **importate in `.obj/.mtl`**, sia **create proceduralmente**.*
 > *Dal punto di vista tecnico il progetto copre 6 pilastri: grafo di scena `Object → Instance`, trasformazioni attorno al pivot, tre modalità di telecamera, collisioni Sfera–AABB, due sorgenti luminose con shading multipli e texturing 2D + Skybox controllabili da Dear ImGui."*
 
 ### Slide 3 — Architettura della Scena *(1:00 – 1:50 · 50s)*
@@ -25,7 +25,7 @@ Scaletta cronometrata allineata alle **12 slide Canva (*Beige, Black & Gold*)** 
 ### Slide 4 — Gerarchia delle Classi *(1:50 – 2:30 · 40s)*
 > *"In questo schema vediamo il flusso completo:*
 > - *In alto i dati: `Object` e `Instance` ereditano entrambi da `Transform`, e ogni `Instance` punta a una `Geometry` e a un `Material`.*
-> - *Al centro la creazione: `ShapeGenerator` e `ObjLoader` producono `MeshData` → `Geometry`, mentre `MuseoBuilder` e `ScultureMuseo` popolano `Scene`.*
+> - *Al centro la creazione: `ShapeGenerator` e `ObjLoader` producono `MeshData` → `Geometry`, mentre `MuseumBuilder` e `MuseumSculptures` popolano `Scene`.*
 > - *In basso il loop di rendering: `InputController` e `Picker` aggiornano `Camera` e `Scene`, `ViewportManager` gestisce le viste e `Renderer` + `GuiLayer` disegnano il frame."*
 
 ### Slide 5 — Trasformazioni Gerarchiche *(2:30 – 3:15 · 45s)*
@@ -71,7 +71,7 @@ Scaletta cronometrata allineata alle **12 slide Canva (*Beige, Black & Gold*)** 
    - Avvicinati a un muro o a un piedistallo per far vedere che la camera **non passa oltre e scivola** lungo la superficie (`Collisioni camera` attiva).
 2. **Esplorazione delle 3 Sale & Skybox (`25s`):**
    - Cammina lungo la navata centrale mostrando Sala 1 (fossili), Sala 2 (busti/arte orientale) e Sala 3 (arte moderna + le 4 sculture procedurali al centro).
-   - Clicca **`Cambia sfondo`** nella tab *Scena* per mostrare la cubemap che cambia dal lucernario!
+   - Clicca **`Cambia sfondo`** nella tab *Scena* per mostrare la cubemap che cambia attraverso il soffitto in vetro!
 3. **4 Viste `F5` & `Reset visita` (`20s`):**
    - Premi **`F5`** per mostrare le 3 viste ortografiche + la prospettica dall'alto senza dover volare su.
    - Ripremi **`F5`** e clicca **`Reset visita`** per tornare istantaneamente all'ingresso.
