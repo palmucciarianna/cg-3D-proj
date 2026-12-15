@@ -1,27 +1,65 @@
 {
-    "configurations": [
-        {
-            "name": "Mac",
-            "includePath": [
-                "${workspaceFolder}/include",
-                "${workspaceFolder}/src",
-                "${workspaceFolder}/dependencies_GL_GLFW/include",
-                "${workspaceFolder}/dependencies_GL_GLFW/ImGui",
-                "/opt/homebrew/include",
-                "/usr/local/include"
-            ],
-            "defines": [
-                "GLFW_INCLUDE_NONE"
-            ],
-            "macFrameworkPath": [
-                "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
-            ],
-            "compilerPath": "/usr/bin/clang++",
-            "cStandard": "c17",
-            "cppStandard": "c++17",
-            "intelliSenseMode": "macos-clang-arm64",
-            "compileCommands": "${workspaceFolder}/build/compile_commands.json"
-        }
-    ],
-    "version": 4
+  "configurations": [
+    {
+      "name": "Mac",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/dependencies_GL_GLFW/include",
+        "${workspaceFolder}/dependencies_GL_GLFW/ImGui",
+        "/opt/homebrew/include",
+        "/usr/local/include"
+      ],
+      "defines": [
+        "GLFW_INCLUDE_NONE"
+      ],
+      "macFrameworkPath": [
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks"
+      ],
+      "compilerPath": "/usr/bin/clang++",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "macos-clang-arm64"
+    },
+    {
+      "name": "Linux",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/dependencies_GL_GLFW/include",
+        "${workspaceFolder}/dependencies_GL_GLFW/ImGui",
+        "/usr/include",
+        "/usr/local/include"
+      ],
+      "defines": [
+        "GLFW_INCLUDE_NONE"
+      ],
+      "compilerPath": "/usr/bin/g++",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "linux-gcc-x64"
+    },
+    {
+      "name": "Win32",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/dependencies_GL_GLFW/include",
+        "${workspaceFolder}/dependencies_GL_GLFW/ImGui",
+        "${env:VCPKG_ROOT}/installed/x64-windows/include",
+        "C:/vcpkg/installed/x64-windows/include"
+      ],
+      "defines": [
+        "GLFW_INCLUDE_NONE",
+        "_CRT_SECURE_NO_WARNINGS"
+      ],
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-msvc-x64"
+    }
+  ],
+  "version": 4
 }
