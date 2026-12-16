@@ -15,36 +15,75 @@ if(APPLE)
 endif()
 
 find_package(OpenGL REQUIRED)
-find_package(glfw3 3.3 REQUIRED)
 
-# GLM
+# GLFW (usa quello di sistema se presente, altrimenti scarica con FetchContent)
+find_package(glfw3 3.3 QUIET)
+if(NOT TARGET glfw)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+        glfw
+        GIT_REPOSITORY https://github.com/glfw/glfw.git
+        GIT_TAG 3.3.10
+        GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(glfw)
+endif()
+
+# GLM (usa quello di sistema se presente, altrimenti scarica con FetchContent)
 find_package(glm CONFIG QUIET)
 if(NOT glm_FOUND)
     find_path(GLM_INCLUDE_DIR glm/glm.hpp HINTS /opt/homebrew/include /usr/local/include /usr/include)
-    if(NOT GLM_INCLUDE_DIR)
-        message(FATAL_ERROR "GLM non trovato. Su macOS: brew install glm | Linux: libglm-dev | Windows: vcpkg install glm")
+    if(GLM_INCLUDE_DIR)
+        add_library(glm_ext INTERFACE)
+        target_include_directories(glm_ext INTERFACE "${GLM_INCLUDE_DIR}")
+        set(GLM_TARGET glm_ext)
+    else()
+        FetchContent_Declare(
+            glm
+            GIT_REPOSITORY https://github.com/g-truc/glm.git
+            GIT_TAG 1.0.1
+            GIT_SHALLOW TRUE
+        )
+        FetchContent_MakeAvailable(glm)
+        set(GLM_TARGET glm::glm)
     endif()
-    add_library(glm_ext INTERFACE)
-    target_include_directories(glm_ext INTERFACE "${GLM_INCLUDE_DIR}")
-    set(GLM_TARGET glm_ext)
 else()
     set(GLM_TARGET glm::glm)
 endif()
 
-# Assimp (usato da ObjLoader.cpp)
+# Assimp (usato da ObjLoader.cpp; usa quello di sistema o scarica solo importer OBJ)
 find_package(assimp CONFIG QUIET)
 if(NOT assimp_FOUND)
     find_library(ASSIMP_LIBRARY NAMES assimp HINTS /opt/homebrew/lib /usr/local/lib /usr/lib)
     find_path(ASSIMP_INCLUDE_DIR assimp/Importer.hpp HINTS /opt/homebrew/include /usr/local/include /usr/include)
-    if(NOT ASSIMP_LIBRARY)
-        message(FATAL_ERROR "Assimp non trovato. Su macOS: brew install assimp | Linux: libassimp-dev | Windows: vcpkg install assimp")
+    if(ASSIMP_LIBRARY)
+        add_library(assimp_ext UNKNOWN IMPORTED)
+        set_target_properties(assimp_ext PROPERTIES IMPORTED_LOCATION "${ASSIMP_LIBRARY}")
+        if(ASSIMP_INCLUDE_DIR)
+            set_target_properties(assimp_ext PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${ASSIMP_INCLUDE_DIR}")
+        endif()
+        set(ASSIMP_TARGET assimp_ext)
+    else()
+        set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
+        set(ASSIMP_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT OFF CACHE BOOL "" FORCE)
+        set(ASSIMP_BUILD_OBJ_IMPORTER ON CACHE BOOL "" FORCE)
+        FetchContent_Declare(
+            assimp
+            GIT_REPOSITORY https://github.com/assimp/assimp.git
+            GIT_TAG v5.4.3
+            GIT_SHALLOW TRUE
+        )
+        FetchContent_MakeAvailable(assimp)
+        set(ASSIMP_TARGET assimp::assimp)
     endif()
-    add_library(assimp_ext UNKNOWN IMPORTED)
-    set_target_properties(assimp_ext PROPERTIES IMPORTED_LOCATION "${ASSIMP_LIBRARY}")
-    if(ASSIMP_INCLUDE_DIR)
-        set_target_properties(assimp_ext PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${ASSIMP_INCLUDE_DIR}")
-    endif()
-    set(ASSIMP_TARGET assimp_ext)
 else()
     set(ASSIMP_TARGET assimp::assimp)
 endif()
