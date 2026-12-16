@@ -384,9 +384,11 @@ bool Scene::resolveSphereCollision(glm::vec3& center, float radius, const std::v
     // 2 passaggi per gestire in modo stabile anche gli spigoli tra due pareti adiacenti.
     for (int iter = 0; iter < 2; ++iter) {
         for (const AABB& box : boxes) {
-            // Punto dell'AABB più vicino al centro della sfera.
+            // Punto dell'AABB più vicino al centro della sfera (della camera)
+            // box.min e box.max sono i limiti dell'AABB di un ostacolo
+            // Blocco ogni coordinata (x,y,z) di center dentro l'intervallo box indicato
             const glm::vec3 closest = glm::clamp(center, box.min, box.max);
-            // Distanzad al quadrato rispetto al centro
+            // Distanza dal quadrato rispetto al centro
             const glm::vec3 diff = center - closest;
             const float dist2 = glm::dot(diff, diff);
 
@@ -395,6 +397,9 @@ bool Scene::resolveSphereCollision(glm::vec3& center, float radius, const std::v
                 if (dist2 > 1e-8f) {
                     // Spinge il centro lungo la normale minima fino alla distanza `radius`.
                     const float dist = std::sqrt(dist2);
+                    // Spinta perpendicolare:
+                    // se la vista è inclinata e sono schiacciato contro un ostacolo, 
+                    // potrebbe capitare di andare verso su o giu o, al contrario verso dx o sx
                     center += (diff / dist) * (radius - dist);
                 } else {
                     // Caso limite: centro esattamente dentro l'AABB; esce lungo l'asse più vicino.

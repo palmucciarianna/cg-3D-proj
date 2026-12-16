@@ -62,8 +62,8 @@ int main() {
     // Seleziona il profilo Core (senza pipeline fissa deprecata).
     glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
 
-    // Crea la finestra principale 1100x750 con titolo "EDITOR 3D".
-    GLFWwindow* window = glfwCreateWindow(1100,750,"EDITOR 3D",nullptr,nullptr);
+    // Crea la finestra principale 1100x750 con titolo "Progetto 3d - Museum Guide".
+    GLFWwindow* window = glfwCreateWindow(1100,750,"Progetto 3d - Museum Guide",nullptr,nullptr);
     // Se la creazione della finestra fallisce, libera GLFW ed esce.
     if (!window) { glfwTerminate(); return -1; }
     // Rende corrente il contesto OpenGL associato alla finestra appena creata.

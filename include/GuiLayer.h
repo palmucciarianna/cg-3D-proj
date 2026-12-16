@@ -125,7 +125,7 @@ private:
     glm::vec4 background_{0.12f,0.16f,0.22f,1.0f}; // Colore di clear dello sfondo (RGBA normalizzato).
     bool wireframe_=false, showAnchor_=true, showCubemap_=true, navigationMode_=false; // Flag di visualizzazione e navigazione.
     bool collisionsEnabled_=true;             // Se true, impedisce alla camera di attraversare gli Object collidibili.
-    bool ceilingCollisionEnabled_=false;      // Se true, limita la salita al soffitto (y <= 5.5); false = soffitto aperto/attraversabile.
+    bool ceilingCollisionEnabled_=false;      // Se true, attiva le collisioni da sopra e da sotto su SoffittoVetro; false = attraversabile.
     float moveSpeed_=7.0f;                    // Velocità di spostamento WASD+QE della camera (in m/s), regolabile da slider (2.0..12.0).
     bool resetVisitRequested_=false;          // Flag impostato dal pulsante "Reset visita" e consumato in main.cpp.
     bool resetSceneRequested_=false;          // Flag impostato dal pulsante "Ripristina scena" e consumato in main.cpp.
