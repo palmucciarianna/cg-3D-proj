@@ -67,8 +67,8 @@ Scaletta cronometrata allineata alle **12 slide Canva (*Beige, Black & Gold*)** 
 ## Parte 2 — Demo Live sull'Applicazione (circa 2 – 2:30 minuti)
 
 1. **Ingresso & Collisioni (`25s`):**
-   - Premi **`F6`** per entrare in *Free Look* e attraversa la porta entrando nella Sala 1.
-   - Avvicinati a un muro o a un piedistallo per far vedere che la camera **non passa oltre e scivola** lungo la superficie (`Collisioni camera` attiva).
+   - Premi **`F6`** per entrare in *Free Look* (sei già dentro la Sala 1; se vuoi, puoi uscire e rientrare dalla porta a sinistra su `MarciapiedeEsterno`).
+   - Avvicinati a un muro o a un piedistallo per far vedere che la camera **non passa oltre e scivola** lungo la superficie (`Collisioni camera` attiva); puoi anche regolare **`Velocita WASD`** o spuntare **`Collisione soffitto vetro`**.
 2. **Esplorazione delle 3 Sale & Skybox (`25s`):**
    - Cammina lungo la navata centrale mostrando Sala 1 (fossili), Sala 2 (busti/arte orientale) e Sala 3 (arte moderna + le 4 sculture procedurali al centro).
    - Clicca **`Cambia sfondo`** nella tab *Scena* per mostrare la cubemap che cambia attraverso il soffitto in vetro!

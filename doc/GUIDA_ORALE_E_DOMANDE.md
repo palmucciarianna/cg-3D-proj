@@ -48,8 +48,8 @@
 
 ### §9. Consegna
 - **Codice + CMake + `.bat`/`.command` + risorse + `README.md`:** **FATTO** in `consegna/proj-3D/` (senza `doc/` e `README_STUDIO.md`).
-- **Relazione tecnica (`doc/relazionetex/relazione.pdf`):** compilata con tutte le immagini rappresentative in `doc/img/` (e presentazioni Canva in `doc/presentazionecanva/canva-made/`).
-- **Guide aggiuntive per l'orale:** vedi [GUIDA_CLASSI.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_CLASSI.md), [GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_ORALE_PRESENTAZIONE_8_10_MIN.md) e [ARCHITETTURA_POSIZIONI_MUSEO.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/ARCHITETTURA_POSIZIONI_MUSEO.md).
+- **Relazione tecnica (`doc/relazionetex/relazione.pdf`):** compilata con le immagini rappresentative in `doc/img/` (e presentazione Canva finale in `doc/presentazionecanva/presentazione.pdf`).
+- **Guide aggiuntive per l'orale:** vedi [GUIDA_CLASSI.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_CLASSI.md), [GUIDA_ORALE_PRES_8_10_MIN.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/GUIDA_ORALE_PRES_8_10_MIN.md) e [ARCHITETTURA_POSIZIONI_MUSEO.md](file:///Users/ariannapalmucci/Desktop/cg-project/proj-3D/doc/ARCHITETTURA_POSIZIONI_MUSEO.md).
 
 ---
 
@@ -72,9 +72,9 @@
 - **`Texture2D` & `TextureLibrary`:** caricano immagini con `stb_image` generando mipmap (`GL_LINEAR_MIPMAP_LINEAR`) e le mettono in cache.
 - **`Skybox` (`Skybox.h`):** carica 6 facce in `GL_TEXTURE_CUBE_MAP` tramite `load()` (supporta `px..nz` e `posx..negz`), usa `mat4(mat3(view))` per annullare la traslazione e disegna con `GL_LEQUAL`.
 - **`GeneraAmbiente` (`GeneraAmbiente.h/.cpp`):** costruisce gli oggetti composti (`Albero`, `Palazzo`) e delega l'allestimento del museo a `MuseumBuilder`.
-- **`MuseumBuilder` (`MuseumBuilder.h/.cpp`):** costruisce pavimento infinito, 3 sale, porta, divisori temporanei, piedistalli, cornici/quadri e carica i modelli `.obj/.mtl`.
+- **`MuseumBuilder` (`MuseumBuilder.h/.cpp`):** costruisce `TerrenoEsterno` (500×500 m fino al `far plane`), `MarciapiedeEsterno`, `GradinoPorta`, 3 sale, porta, divisori temporanei, `SoffittoVetro` a mattonelle, 2 lampioni `street_lamp.obj`, piedistalli, cornici/quadri e carica i modelli `.obj/.mtl`.
 - **`MuseumSculptures` (`MuseumSculptures.h/.cpp`):** crea le sculture procedurali composte (`ConiInEquilibrio`, `TotemCubi`, `MonoliteCubista`, `SferaInGabbia`, `BalloonDog`).
-- **`GuiLayer` (`GuiLayer.h/.cpp`):** interfaccia Dear ImGui con tab `Scena` (incluso selettore/tasto `Cambia sfondo` Skybox), `Oggetti` (scan ricorsivo di `models/`) e `Materiali` (Flat/Gouraud/Phong, Phong/Blinn–Phong, texture, `.mtl`).
+- **`GuiLayer` (`GuiLayer.h/.cpp`):** interfaccia Dear ImGui con tab `Scena` (incluso selettore/tasto `Cambia sfondo` Skybox, slider `Velocita WASD`, `Collisione soffitto vetro`, `Reset visita`, `Ripristina scena`), `Oggetti` (scan ricorsivo di `models/`) e `Materiali` (Flat/Gouraud/Phong, Phong/Blinn–Phong, texture, `.mtl`).
 
 ---
 

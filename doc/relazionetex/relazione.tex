@@ -25,7 +25,8 @@ L'architettura separa nettamente i dati geometrici su GPU dalle istanze nella sc
     \item \textbf{\texttt{Geometry}} (\texttt{Geometry.h/.cpp}): incapsula un \texttt{VAO}, quattro \texttt{VBO} separati (posizioni, colori, normali, coordinate UV) e un \texttt{EBO} per il disegno indicizzato (\texttt{glDrawElements}). Calcola inoltre i bounding box locali (\texttt{boundsMin\_}, \texttt{boundsMax\_}) e il punto di ancoraggio locale.
     \item \textbf{\texttt{ShapeGenerator}} (\texttt{ShapeGenerator.h/.cpp}): factory statica che genera proceduralmente su CPU le primitive di base (\texttt{cube}, \texttt{plane}, \texttt{pyramid}, \texttt{sphere}, \texttt{torus}, \texttt{cylinder}, \texttt{cone}) complete di normali analitiche e coordinate UV.
     \item \textbf{\texttt{ObjLoader}} (\texttt{ObjLoader.h/.cpp}): importa modelli 3D esterni in formato \texttt{.obj} tramite Assimp, caricando i materiali \texttt{.mtl} e le relative texture diffuse, e calcolando una matrice di normalizzazione opzionale (\texttt{normalizationMatrix}).
-    \item \textbf{\texttt{Scene}} (\texttt{Scene.h/.cpp}): gestisce il grafo di scena a due livelli \texttt{Object} $\rightarrow$ \texttt{Instance}. Più istanze condividono la stessa \texttt{Geometry} senza duplicazioni in memoria video. Gli oggetti composti (es. cornici, sculture procedurali, arredi) raccolgono più \texttt{Instance} sotto un unico \texttt{Object} padre.
+    \item \textbf{\texttt{Scene}} (\texttt{Scene.h/.cpp}): gestisce il grafo di scena a due livelli \texttt{Object} $\rightarrow$ \texttt{Instance}. Più istanze condividono la stessa \texttt{Geometry} senza duplicazioni in memoria video. Gli oggetti composti (es. piedistalli a 3 parti, cornici a 5 parti, sculture procedurali) raccolgono più \texttt{Instance} sotto un unico \texttt{Object} padre.
+    \item \textbf{\texttt{MuseumBuilder} e \texttt{MuseumSculptures}}: popolano il museo in 3 sale tematiche con \texttt{TerrenoEsterno} ($500 \times 500\text{ m}$ fino al \textit{far plane}), \texttt{MarciapiedeEsterno}, \texttt{GradinoPorta}, \texttt{SoffittoVetro} semitrasparente, due lampioni \texttt{street\_lamp.obj}, opere \texttt{.obj/.mtl} e 4+1 sculture procedurali composte.
 \end{itemize}
 
 \section{Gestione delle Trasformazioni (\texttt{Transform})}
@@ -40,20 +41,20 @@ M_{\text{world}} = M_{\text{object}} \cdot M_{\text{normalization}} \cdot M_{\te
 
 \section{Modello della Telecamera e Navigazione (\texttt{Camera}, \texttt{InputController}, \texttt{ViewportManager})}
 \begin{itemize}
-    \item \textbf{\texttt{Camera}} (\texttt{Camera.h/.cpp}): calcola la \textit{View Matrix} tramite \texttt{glm::lookAt(position, target, up)} e la \textit{Projection Matrix} prospettica tramite \texttt{glm::perspective}. Supporta orbita sferica (\texttt{orbit}), zoom radiale (\texttt{zoom}), traslazione locale (\texttt{moveLocal}) e navigazione \textit{Free Look} stile FPS sul piano orizzontale XZ (\texttt{rotateFreeLook}, \texttt{moveFreeLook}).
-    \item \textbf{\texttt{InputController}} (\texttt{InputController.h/.cpp}): gestisce gli input da tastiera e mouse indipendenti dal framerate tramite \texttt{dt} (\textit{delta time}), il picking degli oggetti (\texttt{Picker}) e le trasformazioni interattive (\texttt{T/R/H} e \texttt{G} + mouse).
+    \item \textbf{\texttt{Camera}} (\texttt{Camera.h/.cpp}): calcola la \textit{View Matrix} tramite \texttt{glm::lookAt(position, target, up)} e la \textit{Projection Matrix} prospettica tramite \texttt{glm::perspective} (con piani \textit{near/far} a $0.2$ e $250.0\text{ m}$ per massimizzare la precisione dello Z-buffer). Supporta orbita sferica (\texttt{orbit}), zoom radiale (\texttt{zoom}), delta di movimento filtrabili (\texttt{localMoveDelta}, \texttt{freeLookMoveDelta}, \texttt{applyResolvedMove}) e navigazione \textit{Free Look} FPS (\texttt{rotateFreeLook}).
+    \item \textbf{\texttt{InputController}} (\texttt{InputController.h/.cpp}): gestisce gli input da tastiera e mouse indipendenti dal framerate tramite \texttt{dt} (\textit{delta time}), la velocità regolabile dallo slider \textit{Velocita WASD} ($2.0\text{--}12.0\text{ m/s}$), il picking degli oggetti (\texttt{Picker}) con tooltip in hover e le trasformazioni interattive (\texttt{T/R/H} su assi \texttt{1/2/3} e \texttt{G} + mouse).
     \item \textbf{\texttt{ViewportManager}} (\texttt{ViewportManager.h/.cpp}): gestisce il ridimensionamento della finestra e la modalità a 4 viste (\texttt{F5}: 3 viste ortografiche fisse + 1 vista prospettica interattiva).
-    \item \textbf{Reset visita}: il pulsante \textit{Reset visita} in \texttt{GuiLayer} ripristina \texttt{position}, \texttt{target} e \texttt{fovDegrees} iniziali memorizzati in \texttt{main.cpp}.
+    \item \textbf{Reset visita e Ripristina scena}: \textit{Reset visita} ripristina la camera iniziale; \textit{Ripristina scena} ripristina istantaneamente lo snapshot \texttt{initialObjects} (museo, luci e camera) memorizzato all'avvio in \texttt{main.cpp}.
 \end{itemize}
 
 \section{Sistema di Collisioni Telecamera--Ambiente (\texttt{Scene::collidableAABBs}, \texttt{Scene::resolveSphereCollision})}
-Tutti gli elementi fisici del museo (\texttt{PavimentoMuseo}, muri perimetrali, cornice della porta, divisori temporanei, panchina, piedistalli, sculture procedurali e modelli \texttt{.obj}) hanno \texttt{Object::collidable = true}; restano esclusi solo i quadri piatti, i rilievi alti a parete e il soffitto alto.
+Tutti gli elementi fisici del museo (\texttt{TerrenoEsterno}, \texttt{MarciapiedeEsterno}, \texttt{PavimentoMuseo}, muri perimetrali, cornice della porta, divisori temporanei, panchina, piedistalli, sculture procedurali, lampioni e modelli \texttt{.obj}) hanno \texttt{Object::collidable = true}; restano esclusi i quadri piatti e \texttt{GradinoPorta}, mentre su \texttt{SoffittoVetro} la collisione bidirezionale (da sopra e da sotto) è attivabile o disattivabile dalla GUI (\textit{Collisione soffitto vetro}).
 
 Il sistema opera in tre passaggi integrati nel ciclo di aggiornamento:
 \begin{enumerate}
     \item \textbf{AABB dinamici degli ostacoli (\texttt{Scene::collidableAABBs}):} per ogni \texttt{Object} visibile e collidibile, trasforma gli 8 vertici del bounding box locale (\texttt{boundsMin()}--\texttt{boundsMax()}) in \textit{World Space} tramite \texttt{worldMatrix()} e costruisce un \textit{Axis-Aligned Bounding Box} (\texttt{AABB}) per ogni parte (aggiornato automaticamente anche dopo spostamenti o scalature interattive \texttt{G/T/R/H}).
     \item \textbf{Sfera attorno alla camera e scorrimento (\texttt{Scene::resolveSphereCollision}):} la telecamera è modellata come sfera di ingombro di raggio $r = 0.45$. Per ogni \texttt{AABB} si calcola il punto più vicino $q = \text{clamp}(p', b_{\min}, b_{\max})$: se $\|p' - q\|^2 < r^2$, il centro viene respinto lungo la normale minima fino alla distanza $r$. Il ciclo esegue \textbf{2 iterazioni} per gestire stabilmente anche gli spigoli tra due pareti adiacenti e consentire lo scorrimento fluido lungo le superfici.
-    \item \textbf{Integrazione nel movimento (\texttt{InputController::update}):} sia in modalità \textit{Free Look} (\texttt{F6}) sia in vista singola (\texttt{WASD+QE} e rotazione orbitale), viene prima calcolata la posizione candidata $p' = p + \Delta p$, poi risolta la collisione con il pavimento e gli ostacoli (con vincolo aggiuntivo $y \ge 0.55$), e infine applicato il solo spostamento valido lasciando sempre libera la rotazione dello sguardo.
+    \item \textbf{Integrazione nel movimento (\texttt{InputController::update}):} sia in modalità \textit{Free Look} (\texttt{F6}) sia in vista singola (\texttt{WASD+QE} e rotazione orbitale), viene prima calcolata la posizione candidata $p' = p + \Delta p$, poi risolta la collisione contro gli ostacoli (se attive) e applicato sempre il vincolo $y \ge 0.55$ per impedire di scendere sotto il pavimento, lasciando sempre libera la rotazione dello sguardo.
 \end{enumerate}
 
 \section{Illuminazione, Materiali e Modelli di Shading (\texttt{Renderer}, \texttt{Material}, \texttt{objects.vert/.frag})}
@@ -68,23 +69,134 @@ Il sistema opera in tre passaggi integrati nel ciclo di aggiornamento:
         \item \textit{Phong} (\texttt{2}): normali dei vertici interpolate e rinormalizzate nel fragment shader per il calcolo per-pixel.
     \end{itemize}
     \item \textbf{Normal Matrix}: per trasformare correttamente le normali anche in presenza di scalature non uniformi, il vertex shader calcola $\text{normalMatrix} = (\text{mat3}(uModel)^{-1})^T$.
+    \item \textbf{Trasparenza e nebbia all'orizzonte (\texttt{objects.frag}, \texttt{Renderer.cpp}):} \texttt{SoffittoVetro} usa \texttt{opacity = 0.34} (\texttt{uOpacity}) disegnato dopo gli oggetti opachi con \texttt{GL\_BLEND} e \texttt{glDepthMask(GL\_FALSE)}. Sulle superfici lontane ($85\text{--}240\text{ m}$) \texttt{uUseHorizonFog} sfuma il colore verso \texttt{uHorizonColor} per raccordare il terreno esterno alla Skybox.
 \end{itemize}
 
 \section{Texture 2D e Cubemapping (\texttt{Texture2D}, \texttt{TextureLibrary}, \texttt{Skybox})}
 \begin{itemize}
-    \item \textbf{Texture 2D}: caricate con \texttt{stb\_image} tramite \texttt{Texture2D} e memorizzate in cache da \texttt{TextureLibrary}. Nel fragment shader vengono campionate tramite \texttt{sampler2D} usando le coordinate UV moltiplicate per \texttt{uUvTiling} (per ottenere ripetizione/tiling su pavimenti e pareti) e modulate con il colore del materiale e i contributi luminosi. Una texture 1x1 bianca di fallback garantisce la validità del sampler quando un materiale non usa texture.
-    \item \textbf{Skybox (Cubemap)}: gestita da \texttt{Skybox} (\texttt{skybox.vert/.frag}) con 6 immagini caricate in un \texttt{GL\_TEXTURE\_CUBE\_MAP} campionato da \texttt{samplerCube}. La \textit{View Matrix} viene privata della componente di traslazione (\texttt{mat4(mat3(view))}) affinché lo sfondo appaia distante e immobile durante il movimento, mentre il test di profondità con \texttt{GL\_LEQUAL} evita che copra le geometrie della scena.
+    \item \textbf{Texture 2D}: caricate con \texttt{stb\_image} tramite \texttt{Texture2D} e memorizzate in cache da \texttt{TextureLibrary}. Nel fragment shader vengono campionate tramite \texttt{sampler2D} usando le coordinate UV moltiplicate per \texttt{uUvTiling} (per ottenere ripetizione/tiling su pavimenti, pareti e \texttt{vetro\_mattonelle.png} del soffitto) e modulate con il colore del materiale e i contributi luminosi. Una texture 1x1 bianca di fallback garantisce la validità del sampler quando un materiale non usa texture.
+    \item \textbf{Skybox (Cubemap)}: gestita da \texttt{Skybox} (\texttt{skybox.vert/.frag}) con 6 immagini caricate in un \texttt{GL\_TEXTURE\_CUBE\_MAP} campionato da \texttt{samplerCube}. La \textit{View Matrix} viene privata della componente di traslazione (\texttt{mat4(mat3(view))}) affinché lo sfondo appaia distante e immobile durante il movimento, mentre il test di profondità con \texttt{GL\_LEQUAL} evita che copra le geometrie della scena. Dalla GUI è possibile cambiare sfondo a runtime (\textit{Default Tramonto} e due \textit{PolyHaven Pure Skies} CC0).
 \end{itemize}
 
 \section{Interfaccia Utente e Robustezza (\texttt{GuiLayer})}
-L'interfaccia Dear ImGui (\texttt{GuiLayer}) raccoglie in pannelli compatti i comandi di navigazione, i selettori di \textit{Shading} e \textit{Modello Speculare}, i controlli delle due luci, l'editor di materiali/texture, l'elenco automatico di modelli `.obj` e texture, il toggle delle collisioni e il pulsante di \textit{Reset visita}. Eventuali errori di caricamento risorse sono intercettati senza terminazioni anomale.
+L'interfaccia Dear ImGui (\texttt{GuiLayer}) raccoglie in tre tab (\textit{Scena}, \textit{Oggetti}, \textit{Materiali}) i controlli delle due luci, i selettori di \textit{Shading} e \textit{Modello Speculare}, l'editor TRS e materiali/texture, l'elenco automatico di modelli \texttt{.obj} e texture, i toggle delle collisioni (incluso \textit{Collisione soffitto vetro}), lo slider \textit{Velocita WASD}, il cambio Skybox (disabilitando automaticamente i controlli di sfondo piatto quando la Skybox è attiva) e i pulsanti \textit{Reset visita}, \textit{Ripristina scena} e \textit{Svuota scena}. Eventuali errori di caricamento risorse sono intercettati senza terminazioni anomale.
+
+\section{Oggetti Creati, Posizioni nella Scena e Texture Utilizzate}
+
+\subsection{Oggetti Procedurali e Strutture Costruite (\texttt{MuseumBuilder}, \texttt{MuseumSculptures})}
+\begin{itemize}
+    \item \textbf{Ambiente esterno e guscio del museo:} \texttt{TerrenoEsterno} (\texttt{cubeGeometry} a $(0, -0.24, 0)$, estensione $500 \times 500\text{ m}$), \texttt{MarciapiedeEsterno} ($(0, -0.11, 0)$, $55 \times 31\text{ m}$ in pietra chiara), \texttt{GradinoPorta} ($(-16, -0.0175, 12.65)$), \texttt{PavimentoMuseo} ($(0, -0.055, 0)$, $48 \times 24\text{ m}$), pareti perimetrali alte $6\text{ m}$ estese fino a $y = -0.03$ (\texttt{PareteNord} a $z = -12$, \texttt{PareteSud\_Ovest/Est/SopraPorta} a $z = +12$ con varco porta a $x = -16$, \texttt{PareteOvest/Est} a $x = \pm 24$), cornice porta a 3 parti (\texttt{Porta\_StipiteSx/Dx}, \texttt{Porta\_Architrave}), 4 divisori bassi temporanei a $x = \pm 8$ (\texttt{DivisorioTemp\_*}), \texttt{PanchinaSala2} ($(0, 0.25, 0)$) e \texttt{SoffittoVetro} ($(0, 6.02, 0)$, $48 \times 24\text{ m}$).
+    \item \textbf{Piedistalli (\texttt{addPedestal}):} ogni piedistallo è un \texttt{Object} composto da 3 \texttt{Instance} su \texttt{cubeGeometry} condivisa (\texttt{Base} scura, \texttt{Colonna} in marmo chiaro e \texttt{Piano} superiore scuro), dimensionate per evitare \textit{z-fighting}.
+    \item \textbf{Quadri con cornice (\texttt{addPainting}):} ogni quadro è un \texttt{Object} composto da 4 \texttt{Instance} su \texttt{cubeGeometry} (listelli legno \texttt{CorniceSopra/Sotto/Sinistra/Destra}) e 1 \texttt{Instance} \texttt{Tela} su \texttt{planeGeometry} ruotata di $90^\circ$ su $X$ e avanzata di $+0.02\text{ m}$ su $Z$ locale.
+    \item \textbf{Sculture procedurali composte (\texttt{MuseumSculptures}):}
+    \begin{itemize}
+        \item \texttt{Scultura\_ConiInEquilibrio} ($(13.5, h, -2.5)$): 4 coni sovrapposti punta-su-punta (\texttt{coneGeometry}, \texttt{shininess = 96});
+        \item \texttt{Scultura\_TotemCubi} ($(13.5, h, +2.5)$): toro di base, giunto sferico e 2 cubi inclinati (\texttt{shininess = 42});
+        \item \texttt{Scultura\_MonoliteCubista} ($(17.5, h, -2.5)$): 5 blocchi asimmetrici in \textit{Flat shading} (\texttt{shadingMode = 0});
+        \item \texttt{Scultura\_SferaInGabbia} ($(17.5, h, +2.5)$): nucleo sferico luminoso (\texttt{lighting = false}) + 6 aste cilindriche e anello dorato;
+        \item \texttt{BalloonDog} (\texttt{creaBalloonDog}): 12 ellissoidi su \texttt{sphereGeometry} lucida (\texttt{shininess = 128}).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Posizioni Principali nelle 3 Sale}
+\begin{itemize}
+    \item \textbf{Sala 1 (Ovest, $x \in [-24, -8]$ -- Storia Naturale \& Accoglienza):} tavolo \texttt{meeting 2.obj} a $(-20.5, 0.55, 8.5)$, sedia \texttt{side\_chair.obj} a $(-20.5, 0.50, 10.2)$, scatole \texttt{polypizza\_zt2wlyypml.obj} a $(-22.5, 0.50, 9.5)$; piedistalli con \texttt{Triceratops} $(-19.0, -4.5)$, \texttt{Raptor} $(-13.0, -4.5)$, \texttt{Potamon} $(-19.0, 4.2)$ e \texttt{Madrepora} $(-13.0, 4.2)$; quadri \texttt{Quadro\_Mare} $(-16.0, 2.8, -11.65)$ e \texttt{Quadro\_Bandiera} $(-23.65, 2.8, 0.0)$.
+    \item \textbf{Sala 2 (Centro, $x \in [-8, +8]$ -- Ritratti \& Arte Orientale):} 6 piedistalli disposti lungo i lati Nord ($z = -7.8$) e Sud ($z = +7.8$) alle ascisse $x \in \{-4.5, 0.0, +4.5\}$ (\texttt{Helen Keller}, \texttt{Capitello}, \texttt{Lincoln}, \texttt{Buddha}, \texttt{Elefante Zun}, \texttt{Vaso}); \texttt{PanchinaSala2} al centro $(0.0, 0.25, 0.0)$; quadri \texttt{Quadro\_NotteOro} $(-3.0, 2.8, -11.65)$ e \texttt{Quadro\_Mondrian} $(3.0, 2.8, -11.65)$; lampione \texttt{street\_lamp.obj} sotto Luce 1 a $(-4.0, 2.75, 0.0)$.
+    \item \textbf{Sala 3 (Est, $x \in [+8, +24]$ -- Arte Moderna \& Sculture Procedurali):} piedistalli perimetrali con \texttt{Hug} $(12.0, -7.8)$, \texttt{Figure 8} $(19.5, -7.8)$, \texttt{Abstract} $(12.0, 7.8)$, \texttt{Mandelbox} $(19.5, 7.8)$, \texttt{SpiralCube} $(21.5, 0.0)$; le 4 sculture procedurali in quadrato al centro ($x \in \{13.5, 17.5\}$, $z \in \{-2.5, +2.5\}$); quadri \texttt{Quadro\_Topolino} $(16.0, 2.8, -11.65)$ e \texttt{Quadro\_Steve} $(23.65, 2.8, 0.0)$; lampione \texttt{street\_lamp.obj} sotto Luce 2 a $(10.0, 2.75, 0.0)$.
+\end{itemize}
+
+\subsection{Texture 2D e Cubemap Utilizzate}
+\begin{itemize}
+    \item \textbf{Architettura e superfici:} \texttt{textures/grey-cement.jpg} su \texttt{PavimentoMuseo} (\textit{tiling} $12 \times 6$) e \texttt{TerrenoEsterno} ($100 \times 100$); \texttt{textures/muromattoni.jpg} sulle pareti perimetrali (\textit{tiling} proporzionale $12 \times 3$, $6 \times 3$, ecc.); \texttt{textures/vetro\_mattonelle.png} su \texttt{SoffittoVetro} ($24 \times 12$, \texttt{opacity = 0.34}).
+    \item \textbf{Quadri (\textit{tiling} $1 \times 1$):} \texttt{texture\_mare.jpg}, \texttt{bandiera\_italiana.jpg}, \texttt{quadro\_notte\_oro.jpg}, \texttt{quadro\_mondrian.png}, \texttt{topolino.jpg}, \texttt{steve.jpg}.
+    \item \textbf{Modelli \texttt{.obj}:} mappe diffuse caricate automaticamente dai rispettivi file \texttt{.mtl} (Smithsonian, Sketchfab, PolyPizza).
+    \item \textbf{Skybox (\texttt{samplerCube}):} \texttt{textures/skybox/} (default), \texttt{textures/skybox\_industrial\_sunset\_02\_puresky/} e \texttt{textures/skybox\_kloofendal\_43d\_clear\_puresky/} (6 facce \texttt{px..nz}).
+\end{itemize}
 
 \section{Immagini Rappresentative}
-% TODO (Step 2/3): inserire qui gli screenshot della scena finale del Museo
-% \begin{figure}[h]
-%     \centering
-%     \includegraphics[width=0.8\textwidth]{screenshot_museo.png}
-%     \caption{Vista interna del museo con lucernario, quadri e sculture.}
-% \end{figure}
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/museo_navata_centrale.png}
+        \caption{Navata centrale del museo con le 3 sale, quadri e sculture.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/museo_vista_dall_alto.png}
+        \caption{Vista dall'alto dell'allestimento e dei divisori temporanei.}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/f5_quattro_viste_principale.png}
+        \caption{Modalità a 4 viste (\texttt{F5}): 3 ortografiche + 1 prospettica.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/museo_wireframe.png}
+        \caption{Visualizzazione wireframe della geometria del museo.}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/sfera_01_flat_base.jpg}
+        \caption{Flat shading (\texttt{0}).}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/sfera_05_gouraud.jpg}
+        \caption{Gouraud shading (\texttt{1}).}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/sfera_02_phong_diffuso_blu.jpg}
+        \caption{Phong shading (\texttt{2}).}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/sfera_06_blinn_phong.jpg}
+        \caption{Speculare Blinn--Phong.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/sfera_07_texture.jpg}
+        \caption{Texture 2D su sfera.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/statua_trs_materiale.jpg}
+        \caption{Trasformazione TRS e materiale su mesh \texttt{.obj}.}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/imgui_tab_scena.jpg}
+        \caption{Tab \textit{Scena}.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/imgui_tab_oggetti.jpg}
+        \caption{Tab \textit{Oggetti}.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../img/imgui_tab_materiali.jpg}
+        \caption{Tab \textit{Materiali}.}
+    \end{minipage}
+\end{figure}
 
 \end{document}
