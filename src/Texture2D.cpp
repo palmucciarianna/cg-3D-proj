@@ -29,6 +29,7 @@
 // ============================================================================
 // Costruttore: Caricamento Immagine e Creazione Texture GPU
 // ============================================================================
+// caricamento via stb_image + texturelibrary
 Texture2D::Texture2D(const std::string& filename) : path_(filename) {
     // Variabili di output per larghezza, altezza e numero di canali originali dell'immagine.
     int w=0,h=0,channels=0;
