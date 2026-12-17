@@ -14,6 +14,8 @@ if(APPLE)
     list(APPEND CMAKE_PREFIX_PATH /opt/homebrew /usr/local)
 endif()
 
+include(FetchContent)
+
 find_package(OpenGL REQUIRED)
 
 # GLFW (usa quello di sistema se presente, altrimenti scarica con FetchContent)
@@ -25,9 +27,7 @@ if(NOT TARGET glfw)
     set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
     FetchContent_Declare(
         glfw
-        GIT_REPOSITORY https://github.com/glfw/glfw.git
-        GIT_TAG 3.3.10
-        GIT_SHALLOW TRUE
+        URL https://github.com/glfw/glfw/archive/refs/tags/3.3.10.zip
     )
     FetchContent_MakeAvailable(glfw)
 endif()
@@ -41,11 +41,10 @@ if(NOT glm_FOUND)
         target_include_directories(glm_ext INTERFACE "${GLM_INCLUDE_DIR}")
         set(GLM_TARGET glm_ext)
     else()
+        set(GLM_BUILD_TESTS OFF CACHE BOOL "" FORCE)
         FetchContent_Declare(
             glm
-            GIT_REPOSITORY https://github.com/g-truc/glm.git
-            GIT_TAG 1.0.1
-            GIT_SHALLOW TRUE
+            URL https://github.com/g-truc/glm/archive/refs/tags/1.0.1.zip
         )
         FetchContent_MakeAvailable(glm)
         set(GLM_TARGET glm::glm)
@@ -77,9 +76,7 @@ if(NOT assimp_FOUND)
         set(ASSIMP_BUILD_OBJ_IMPORTER ON CACHE BOOL "" FORCE)
         FetchContent_Declare(
             assimp
-            GIT_REPOSITORY https://github.com/assimp/assimp.git
-            GIT_TAG v5.4.3
-            GIT_SHALLOW TRUE
+            URL https://github.com/assimp/assimp/archive/refs/tags/v5.4.3.zip
         )
         FetchContent_MakeAvailable(assimp)
         set(ASSIMP_TARGET assimp::assimp)
