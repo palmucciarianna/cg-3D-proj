@@ -1,0 +1,137 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage[margin=1.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4.5pt}
+
+\title{\textbf{Scheda Tecnica Completa degli Oggetti del Museo 3D}}
+\author{Arianna Palmucci --- Computer Graphics (Progetto 02)}
+\date{Dicembre 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+\noindent\textbf{Nota generale:} In tutto il museo il modello speculare di default parte in \textbf{Phong} (\texttt{uSpecularModel = 0}), commutabile live in \textbf{Blinn--Phong} (\texttt{1}) da GUI. Ogni \texttt{Object} segnato \emph{Collidable = S\`i} genera il proprio AABB in \texttt{Scene::collidableAABBs()}.
+
+\section*{1. Struttura, Esterno, Muri, Divisori e Soffitto (\texttt{addBox})}
+\noindent\small\textit{Composizione comune:} 1 \texttt{Instance} di \texttt{cubeGeometry} per ogni oggetto; \texttt{lighting = true}, \texttt{shadingMode = 2} (Phong); speculare default \texttt{(0.18)}, \texttt{shininess = 16.0} (tranne \texttt{SoffittoVetro}).
+\vspace{0.2cm}
+
+\begin{longtable}{>{\ttfamily\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\ttfamily\scriptsize}l >{\scriptsize}c}
+\toprule
+\normalfont\textbf{Oggetto} & \textbf{Posizione $(x,y,z)$} & \textbf{Semi-dim. $(s_x,s_y,s_z)$} & \textbf{Colore Diffuso / Spec.} & \textbf{Shading / Opac.} & \normalfont\textbf{Texture \& UV Tiling} & \textbf{Collid.} \\
+\midrule
+\endhead
+TerrenoEsterno & $(0.0, -0.24, 0.0)$ & $(250.0, 0.05, 250.0)$ & $(0.42, 0.43, 0.44)$, spec $0.18$ & Phong, $\alpha=1.0$ & grey-cement.jpg $(100\times100)$ & S\`i \\
+MarciapiedeEsterno & $(0.0, -0.11, 0.0)$ & $(27.5, 0.08, 15.5)$ & $(0.76, 0.73, 0.68)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (tinta unita) & S\`i \\
+GradinoPorta & $(-16.0, -0.0175, 12.65)$ & $(1.85, 0.0125, 0.45)$ & $(0.42, 0.40, 0.37)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (tinta unita) & No \\
+PavimentoMuseo & $(0.0, -0.055, 0.0)$ & $(24.0, 0.05, 12.0)$ & $(0.92, 0.92, 0.92)$, spec $0.18$ & Phong, $\alpha=1.0$ & grey-cement.jpg $(12\times6)$ & S\`i \\
+PareteNord & $(0.0, 2.985, -12.0)$ & $(24.0, 3.015, 0.3)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(12\times3)$ & S\`i \\
+PareteSud\_Ovest & $(-20.75, 2.985, 12.0)$ & $(3.25, 3.015, 0.3)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(2\times3)$ & S\`i \\
+PareteSud\_Est & $(4.75, 2.985, 12.0)$ & $(19.25, 3.015, 0.3)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(10\times3)$ & S\`i \\
+PareteSud\_SopraPorta & $(-16.0, 4.8, 12.0)$ & $(1.5, 1.2, 0.3)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(1\times1)$ & S\`i \\
+Porta\_StipiteSx & $(-17.42, 1.785, 12.0)$ & $(0.10, 1.815, 0.36)$ & $(0.32, 0.20, 0.10)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (legno scuro) & S\`i \\
+Porta\_StipiteDx & $(-14.58, 1.785, 12.0)$ & $(0.10, 1.815, 0.36)$ & $(0.32, 0.20, 0.10)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (legno scuro) & S\`i \\
+Porta\_Architrave & $(-16.0, 3.68, 12.0)$ & $(1.52, 0.12, 0.36)$ & $(0.32, 0.20, 0.10)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (legno scuro) & S\`i \\
+PareteOvest & $(-24.0, 2.985, 0.0)$ & $(0.3, 3.015, 12.0)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(6\times3)$ & S\`i \\
+PareteEst & $(24.0, 2.985, 0.0)$ & $(0.3, 3.015, 12.0)$ & $(0.95, 0.95, 0.95)$, spec $0.18$ & Phong, $\alpha=1.0$ & muromattoni.jpg $(6\times3)$ & S\`i \\
+DivisorioTemp\_Sala1\_2\_N & $(-8.0, 0.55, -7.75)$ & $(0.18, 0.55, 4.25)$ & $(0.75, 0.72, 0.68)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (pietra) & S\`i \\
+DivisorioTemp\_Sala1\_2\_S & $(-8.0, 0.55, 7.75)$ & $(0.18, 0.55, 4.25)$ & $(0.75, 0.72, 0.68)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (pietra) & S\`i \\
+DivisorioTemp\_Sala2\_3\_N & $(8.0, 0.55, -7.75)$ & $(0.18, 0.55, 4.25)$ & $(0.75, 0.72, 0.68)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (pietra) & S\`i \\
+DivisorioTemp\_Sala2\_3\_S & $(8.0, 0.55, 7.75)$ & $(0.18, 0.55, 4.25)$ & $(0.75, 0.72, 0.68)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (pietra) & S\`i \\
+PanchinaSala2 & $(0.0, 0.25, 0.0)$ & $(1.6, 0.25, 0.55)$ & $(0.45, 0.28, 0.14)$, spec $0.18$ & Phong, $\alpha=1.0$ & \normalfont Nessuna (legno) & S\`i \\
+SoffittoVetro & $(0.0, 6.02, 0.0)$ & $(24.0, 0.03, 12.0)$ & $(0.85, 0.94, 1.0)$, spec $0.95$, $s=96$ & Phong, $\alpha=0.34$ & vetro\_mattonelle.png $(24\times12)$ & No* \\
+\bottomrule
+\end{longtable}
+\vspace{-0.2cm}
+\noindent\scriptsize * \texttt{SoffittoVetro} parte con \texttt{collidable = false} ed \`e attivabile live da GUI tramite la checkbox \emph{Collisione soffitto vetro}. Inoltre \texttt{TerrenoEsterno} e \texttt{MarciapiedeEsterno} hanno \texttt{excludeFromAutoFit = true} per non falsare lo zoom automatico della modalit\`a 4 viste (\texttt{F5}).
+
+\section*{2. Quadri alle Pareti (\texttt{addPainting})}
+\noindent\small\textit{Composizione comune:} 5 \texttt{Instance} per quadro: 4 barre di \texttt{cubeGeometry} (\texttt{CorniceSopra/Sotto/Sinistra/Destra}, marrone legno $(0.38, 0.24, 0.12)$, speculare $0.45$, $s=40$, Phong) + 1 \texttt{planeGeometry} (\texttt{Tela}, ruotata di $90^\circ$ su $X$, diffuso $(1,1,1)$, speculare $0.10$, $s=8$, Phong). Tutti con \texttt{collidable = false}.
+\vspace{0.2cm}
+
+\begin{longtable}{>{\ttfamily\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\ttfamily\scriptsize}l >{\scriptsize}l}
+\toprule
+\normalfont\textbf{Quadro} & \textbf{Sala} & \textbf{Posizione $(x,y,z)$} & \textbf{Rot. $Y$ / Dim. $(L\times H)$} & \normalfont\textbf{Texture sulla Tela (UV $1\times1$)} & \textbf{Shading / Illuminazione} \\
+\midrule
+\endhead
+Quadro\_Mare & Sala 1 (Nord) & $(-16.0, 2.8, -11.65)$ & $0^\circ$, $3.2 \times 2.2$ & texture\_mare.jpg & Phong, \texttt{lighting = true} \\
+Quadro\_Bandiera & Sala 1 (Ovest) & $(-23.65, 2.8, 0.0)$ & $90^\circ$, $2.6 \times 1.8$ & bandiera\_italiana.jpg & Phong, \texttt{lighting = true} \\
+Quadro\_NotteOro & Sala 2 (Nord) & $(-3.0, 2.8, -11.65)$ & $0^\circ$, $3.0 \times 2.1$ & quadro\_notte\_oro.jpg & Phong, \texttt{lighting = true} \\
+Quadro\_Mondrian & Sala 2 (Nord) & $(3.0, 2.8, -11.65)$ & $0^\circ$, $3.0 \times 2.1$ & quadro\_mondrian.png & Phong, \texttt{lighting = true} \\
+Quadro\_Topolino & Sala 3 (Nord) & $(16.0, 2.8, -11.65)$ & $0^\circ$, $2.4 \times 2.4$ & topolino.jpg & Phong, \texttt{lighting = true} \\
+Quadro\_Steve & Sala 3 (Est) & $(23.65, 2.8, 0.0)$ & $-90^\circ$, $2.4 \times 2.4$ & steve.jpg & Phong, \texttt{lighting = true} \\
+\bottomrule
+\end{longtable}
+
+\newpage
+\section*{3. Piedistalli (\texttt{addPedestal}) e Modelli \texttt{.obj} Importati (\texttt{placeObj})}
+\noindent\small\textbf{Composizione dei 15 Piedistalli:} ogni \texttt{Piedistallo\_*} \`e composto da 3 \texttt{Instance} di \texttt{cubeGeometry} (tutte \texttt{lighting = true}, \texttt{shadingMode = 2} Phong, \texttt{collidable = true}, nessuna texture):
+\begin{itemize}\itemsep0pt
+\item \texttt{Base}: grigio scuro $(0.22, 0.22, 0.24)$, speculare $0.30$, $s=24$;
+\item \texttt{Colonna}: travertino chiaro $(0.84, 0.82, 0.78)$, speculare $0.45$, $s=48$;
+\item \texttt{Piano}: ardesia scura $(0.28, 0.26, 0.24)$, speculare $0.35$, $s=32$.
+\end{itemize}
+\textbf{Modelli \texttt{.obj}:} caricati con \texttt{ObjLoader::loadInto(..., normalize=true)} (Assimp); ereditano materiali e texture dai rispettivi file \texttt{.mtl} (dove assenti, colore diffuso del modello) e sono tutti \texttt{collidable = true}.
+\vspace{0.2cm}
+
+\begin{longtable}{>{\scriptsize}l >{\ttfamily\scriptsize}l >{\scriptsize}l >{\scriptsize}l >{\ttfamily\scriptsize}l >{\scriptsize}l}
+\toprule
+\textbf{Sala / Zona} & \normalfont\textbf{Piedistallo / Oggetto} & \textbf{Posizione Modello $(x,y,z)$} & \textbf{Rot. $Y$ / Scala} & \normalfont\textbf{File \texttt{.obj}} & \textbf{Note / Materiale} \\
+\midrule
+\endhead
+Sala 1 & \normalfont Tavolo riunioni & $(-20.5, 0.55, 8.5)$ & $0^\circ$, $1.40$ & meeting 2.obj & Da \texttt{.mtl} (Sketchfab) \\
+Sala 1 & \normalfont Sedia & $(-20.5, 0.50, 10.2)$ & $180^\circ$, $0.55$ & side\_chair.obj & Da \texttt{.mtl} (Sketchfab) \\
+Sala 1 & \normalfont Scatole cartone & $(-22.5, 0.50, 9.5)$ & $25^\circ$, $0.65$ & polypizza\_zt2wlyypml.obj & Da \texttt{.mtl} (PolyPizza) \\
+Sala 1 & Piedistallo\_Triceratopo & $(-19.0, 1.75, -4.5)$ & $30^\circ$, $0.95$ & Triceratops\_horridus\_Marsh\_1889-150k.obj & Pied. $(0.95, 1.00, 0.95)$ + \texttt{.mtl} \\
+Sala 1 & Piedistallo\_Raptor & $(-13.0, 1.75, -4.5)$ & $-30^\circ$, $0.95$ & raptor\_01.obj & Pied. $(0.85, 1.00, 0.85)$, no UV \\
+Sala 1 & Piedistallo\_Granchio & $(-19.0, 1.50, 4.2)$ & $15^\circ$, $0.65$ & Potamon\_-Acanthothelphusa-\_niloticum-150k.obj & Pied. $(0.70, 1.05, 0.70)$ + \texttt{.mtl} \\
+Sala 1 & Piedistallo\_Madrepora & $(-13.0, 1.60, 4.2)$ & $-20^\circ$, $0.70$ & madrepora\_turgida-150k.obj & Pied. $(0.70, 1.05, 0.70)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_HelenKeller & $(-4.5, 1.85, -7.8)$ & $0^\circ$, $0.75$ & HK\_NPG\_75\_16-150k.obj & Pied. $(0.70, 1.15, 0.70)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_Capitello & $(0.0, 1.70, -7.8)$ & $0^\circ$, $0.70$ & auzon\_chapiteau\_1.obj & Pied. $(0.70, 1.05, 0.70)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_Lincoln & $(4.5, 1.85, -7.8)$ & $0^\circ$, $0.75$ & abraham-lincoln-mills-life-mask-150k.obj & Pied. $(0.70, 1.15, 0.70)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_Buddha & $(-4.5, 1.95, 7.8)$ & $180^\circ$, $0.90$ & cosmic-buddha-laser-scan-150k.obj & Pied. $(0.75, 1.10, 0.75)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_ElefanteZun & $(0.0, 1.70, 7.8)$ & $180^\circ$, $0.75$ & elephant\_zun-150k.obj & Pied. $(0.75, 1.10, 0.75)$ + \texttt{.mtl} \\
+Sala 2 & Piedistallo\_Vaso & $(4.5, 1.85, 7.8)$ & $180^\circ$, $0.80$ & f1980\_194-150k.obj & Pied. $(0.70, 1.10, 0.70)$ + \texttt{.mtl} \\
+Sala 3 & Piedistallo\_Hug & $(12.0, 1.80, -7.8)$ & $0^\circ$, $0.80$ & hug.obj & Pied. $(0.75, 1.05, 0.75)$ + \texttt{.mtl} \\
+Sala 3 & Piedistallo\_Figure8 & $(19.5, 1.80, -7.8)$ & $-25^\circ$, $0.80$ & figure\_8\_sculpture.obj & Pied. $(0.75, 1.05, 0.75)$ + \texttt{.mtl} \\
+Sala 3 & Piedistallo\_Abstract & $(12.0, 1.80, 7.8)$ & $180^\circ$, $0.80$ & abstract\_sculpture.obj & Pied. $(0.75, 1.05, 0.75)$ + \texttt{.mtl} \\
+Sala 3 & Piedistallo\_Mandelbox & $(19.5, 1.80, 7.8)$ & $145^\circ$, $0.80$ & mandelbox\_core\_1\_3\_\_procedural\_3d\_fractal.obj & Pied. $(0.75, 1.05, 0.75)$ + \texttt{.mtl} \\
+Sala 3 & Piedistallo\_SpiralCube & $(21.5, 1.75, 0.0)$ & $-90^\circ$, $0.75$ & SpiralCube\_2b.obj & Pied. $(0.75, 1.05, 0.75)$ + \texttt{.mtl} \\
+Sala 2 & \normalfont Lampione 1 (sotto Luce 1) & $(-4.0, 2.75, 0.0)$ & $0^\circ$, $2.75$ & street\_lamp.obj & Da \texttt{.mtl} (UrbanEye3D) \\
+Sala 3 & \normalfont Lampione 2 (sotto Luce 2) & $(10.0, 2.75, 0.0)$ & $0^\circ$, $2.75$ & street\_lamp.obj & Da \texttt{.mtl} (UrbanEye3D) \\
+\bottomrule
+\end{longtable}
+
+\section*{4. Sculture Procedurali in Sala 3 (\texttt{MuseumSculptures})}
+\noindent\small Tutte posate su piedistallo alto $0.90$ m con base $(0.70, 0.90, 0.70)$, nessuna texture, \texttt{collidable = true}, \texttt{anchorAtPivot = true}.
+\vspace{0.2cm}
+
+\begin{longtable}{>{\ttfamily\scriptsize}l >{\scriptsize}l >{\scriptsize\raggedright\arraybackslash}p{4.8cm} >{\scriptsize\raggedright\arraybackslash}p{4.5cm} >{\scriptsize\raggedright\arraybackslash}p{3.0cm} >{\scriptsize\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+\normalfont\textbf{Scultura} & \textbf{Posizione $(x,y,z)$} & \textbf{Composizione (Parti)} & \textbf{Colori Diffusi} & \textbf{Speculare / Shin.} & \textbf{Shading / Illuminazione} \\
+\midrule
+\endhead
+Scultura\_ConiInEquilibrio & $(13.5, 0.90, -2.5)$ & 4 \texttt{coneGeometry} impilati (\texttt{Cono1\_Giu..Cono4\_Su}) & Grigio-acciaio $(0.78,0.80,0.84)$ / $(0.88,0.90,0.94)$ & $0.95$, $s=96$ & Phong (\texttt{lighting = true}) \\
+Scultura\_TotemCubi & $(13.5, 0.90, 2.5)$ & 1 \texttt{torus} + 2 \texttt{cube} ruotati + 1 \texttt{sphere} & Giunti avorio $(0.82,0.80,0.76)$; cubi bronzo $(0.55,0.28,0.14)$ e $(0.62,0.34,0.18)$ & $(0.65,0.48,0.32)$, $s=42$ & Phong (\texttt{lighting = true}) \\
+Scultura\_MonoliteCubista & $(17.5, 0.90, -2.5)$ & 5 \texttt{cubeGeometry} asimmetrici (\texttt{Blocco1..Blocco5}) & Bianco $(0.90,0.90,0.88)$, antracite $(0.22,0.24,0.28)$, grigio $(0.75,0.75,0.73)$ & $0.35$, $s=24$ & \textbf{Flat (0)}, \texttt{lighting = true} \\
+Scultura\_SferaInGabbia & $(17.5, 0.90, 2.5)$ & 1 \texttt{sphere} (\texttt{SferaLuminosa}) + 6 \texttt{cylinder} (\texttt{Asta\_0..5}) + 1 \texttt{torus} (\texttt{Anello}) & Sfera oro chiaro $(1.0,0.92,0.65)$; aste e anello oro $(0.85,0.68,0.22)$ & Sfera: off; aste/anello: $(0.95,0.85,0.45)$, $s=80$ & Sfera: \texttt{lighting = false}; aste/anello: Phong \\
+\bottomrule
+\end{longtable}
+
+\section*{5. Luci, Camera e Suggerimenti per l'Orale}
+\begin{itemize}\itemsep2pt
+\item \textbf{Sorgenti luminose:} \texttt{Luce 1} (gialla) a $(-4.0, 5.5, 0.0)$ sopra Lampione 1; \texttt{Luce 2} (ciano) a $(10.0, 5.5, 0.0)$ sopra Lampione 2. Intensit\`a shader fisse: ambientale $0.18$, diffusa $0.50$, speculare $0.35$.
+\item \textbf{Camera iniziale:} \texttt{position} $(-21.5, 2.2, 0.0)$, \texttt{target} $(-4.0, 1.5, 0.0)$, \texttt{fovDegrees = 58.0}, \texttt{near = 0.2}, \texttt{far = 250.0}, raggio sfera-collisione $= 0.45$.
+\item \textbf{Cosa aggiungere rispetto al tuo elenco (gi\`a incluso nelle tabelle sopra):} il flag \textbf{\texttt{Collidable}} (distingue ostacoli fisici da quadri/gradino/soffitto opzionale), il flag \textbf{\texttt{excludeFromAutoFit}} su terreno/marciapiede per non rovinare \texttt{F5}, e \textbf{Opacit\`a/Blending} ($\alpha=0.34$ con \texttt{glDepthMask(GL\_FALSE)}) per il vetro.
+\end{itemize}
+\end{document}
