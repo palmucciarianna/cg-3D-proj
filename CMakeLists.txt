@@ -77,7 +77,7 @@ if(NOT assimp_FOUND)
         set(ASSIMP_BUILD_OBJ_IMPORTER ON CACHE BOOL "" FORCE)
         FetchContent_Declare(
             assimp
-            URL https://github.com/assimp/assimp/archive/refs/tags/v5.4.3.zip
+            URL https://github.com/assimp/assimp/archive/refs/tags/v5.3.1.zip
         )
         FetchContent_MakeAvailable(assimp)
         set(ASSIMP_TARGET assimp::assimp)
